@@ -1,245 +1,81 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0B1F33">
-<title>MUST Venue Finder | Campus Navigation Demo</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#061f38">
+<title>MUST Venue Finder | Interactive Demo</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 <style>
-:root{--navy:#0B1F33;--blue:#1E5F8A;--yellow:#FFD700;--white:#fff;--bg:#F4F7FA;--ink:#172635;--muted:#647586;--line:#DFE6ED;--soft:#EAF1F6;--shadow:0 8px 28px rgba(11,31,51,.10);--radius:16px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.app{min-height:100vh;padding-bottom:82px}
-.site-header{position:sticky;top:0;z-index:1000;background:var(--navy);color:#fff;box-shadow:0 4px 18px #07172535}
-.header-top{height:68px;display:flex;align-items:center;gap:14px;padding:0 max(18px,calc((100% - 1180px)/2))}
-.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1}.crest{width:42px;height:42px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;line-height:1.05;text-align:center;color:var(--navy);background:#fff;flex:none}.brand-copy{min-width:0}.brand-copy strong{display:block;font-size:18px;line-height:1.2;letter-spacing:.2px}.brand-copy span{display:block;font-size:12px;color:#d3dfeb;white-space:nowrap}.header-actions{display:flex;gap:8px}.icon-button{width:42px;height:42px;border:1px solid #ffffff55;border-radius:12px;background:#ffffff0d;color:#fff;display:grid;place-items:center;position:relative}.icon-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.notification-dot{position:absolute;right:8px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--yellow);border:1px solid var(--navy)}
-.header-search-row{padding:0 18px 14px;max-width:1216px;margin:auto}.search-wrap{height:48px;background:#fff;border-radius:13px;display:flex;align-items:center;gap:10px;padding:0 13px;color:var(--muted);box-shadow:0 3px 10px #0002}.search-wrap svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:2}.search-wrap input{border:0;outline:0;min-width:0;flex:1;color:var(--ink);font-size:15px}.search-wrap input::placeholder{color:#7d8b98}.mic{border:0;background:transparent;color:var(--blue);padding:5px;display:grid;place-items:center}.mic svg{stroke:currentColor}
-.container{max-width:1180px;margin:auto;padding:22px 18px 36px}.section{margin:0 0 27px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}.section-head h2{font-size:21px;line-height:1.25;margin:0;color:var(--navy)}.section-head p{margin:4px 0 0;color:var(--muted);font-size:14px}.text-link{border:0;background:none;color:var(--blue);font-weight:750;padding:6px 0;white-space:nowrap}
-.hero{border-radius:20px;overflow:hidden;position:relative;min-height:218px;background:linear-gradient(115deg,#0B1F33 0%,#1E5F8A 70%,#317da7 100%);color:#fff;box-shadow:var(--shadow);display:flex;align-items:center}.hero:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff26;border-radius:50%;right:8%;top:-82px;box-shadow:0 0 0 28px #ffffff0b,0 0 0 58px #ffffff08}.hero-content{position:relative;z-index:1;padding:27px 28px;max-width:650px}.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--yellow)}.hero h1{font-size:clamp(25px,4vw,36px);line-height:1.13;margin:9px 0 9px;max-width:590px}.hero p{color:#e0eaf2;margin:0 0 18px;max-width:520px}.primary-btn,.outline-btn{border:0;border-radius:11px;padding:11px 17px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}.primary-btn{background:var(--yellow);color:var(--navy)}.outline-btn{background:#fff;color:var(--navy);border:1px solid var(--line)}.hero-dots{position:absolute;bottom:14px;right:20px;display:flex;gap:6px;z-index:2}.hero-dots span{width:7px;height:7px;border-radius:9px;background:#ffffff80}.hero-dots span:first-child{width:20px;background:var(--yellow)}
-.building-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.building-card,.venue-card,.category-card,.quick-card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 8px #0b1f3308}.building-card{padding:15px;display:flex;gap:12px;align-items:center;text-align:left;width:100%;color:var(--ink);transition:.18s}.building-card:hover,.venue-card:hover,.quick-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#b8cbd9}.building-symbol{width:46px;height:46px;border-radius:13px;background:var(--soft);color:var(--blue);display:grid;place-items:center;flex:none}.building-symbol svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.building-card strong{display:block;font-size:15px}.building-card small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.chevron{margin-left:auto;color:#8293a1;font-size:22px}
-.category-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.category-card{padding:16px 12px;text-align:center}.category-card .cat-icon{width:43px;height:43px;margin:0 auto 8px;border-radius:50%;background:#fff7c9;color:var(--navy);display:grid;place-items:center;font-size:20px}.category-card strong{display:block;font-size:14px}.category-card small{color:var(--muted);font-size:12px}
-.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.quick-card{padding:15px 12px;display:flex;align-items:center;gap:11px;text-align:left;color:var(--navy);font-weight:750}.quick-card .quick-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--soft);color:var(--blue);font-size:19px;flex:none}
-.venue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.venue-card{overflow:hidden}.venue-visual{height:112px;background:linear-gradient(135deg,#dce8f0,#f4f7fa);display:grid;place-items:center;color:var(--blue);font-size:36px}.venue-body{padding:13px}.venue-body strong{display:block;color:var(--navy);font-size:15px}.venue-meta{color:var(--muted);font-size:13px;margin:3px 0 10px}.venue-actions{display:flex;gap:8px}.small-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:750;color:var(--blue)}.small-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
-.nearby-strip{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;display:flex;align-items:center;gap:13px}.nearby-pin{width:44px;height:44px;border-radius:13px;background:#fff4bf;display:grid;place-items:center;font-size:22px}.nearby-strip strong{display:block;color:var(--navy)}.nearby-strip p{margin:2px 0 0;color:var(--muted);font-size:13px}.nearby-strip button{margin-left:auto;flex:none}
-.site-footer{background:var(--navy);color:#d8e2eb;padding:23px 18px;text-align:center;font-size:13px}.site-footer strong{color:#fff}
-.bottom-nav{position:fixed;z-index:1100;bottom:0;left:0;right:0;height:72px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;box-shadow:0 -5px 20px #0b1f330d}.bottom-nav-inner{width:min(600px,100%);display:grid;grid-template-columns:repeat(4,1fr)}.tab{border:0;background:transparent;color:#718191;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:750}.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tab.active{color:var(--blue)}.tab.active svg{stroke-width:2.4}
-.overlay{position:fixed;inset:0;background:#06132188;z-index:2000;display:none;align-items:flex-end;justify-content:center}.overlay.show{display:flex}.sheet{width:min(680px,100%);max-height:91vh;background:#fff;border-radius:22px 22px 0 0;overflow:auto;padding:12px 20px 26px;box-shadow:0 -12px 40px #0003;animation:rise .22s ease}.sheet-handle{width:42px;height:5px;background:#cbd5df;border-radius:5px;margin:0 auto 14px}.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.sheet-top h2{font-size:21px;margin:0;color:var(--navy)}.close{width:36px;height:36px;border:0;border-radius:50%;background:var(--soft);color:var(--navy);font-size:22px}.sheet p{color:var(--muted)}.detail-row{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px}.detail-row span:first-child{color:var(--muted)}.detail-row strong{text-align:right;color:var(--navy)}.sheet-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.sheet-actions button{flex:1;min-width:130px}
-#mapScreen{display:none}.map-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}.map-toolbar button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;color:var(--navy);font-weight:750}.map-toolbar button.selected{background:var(--navy);color:#fff;border-color:var(--navy)}#campusMap{height:min(68vh,620px);min-height:390px;border-radius:17px;border:1px solid var(--line);z-index:1}.map-legend{display:flex;gap:17px;flex-wrap:wrap;padding:12px 2px;color:var(--muted);font-size:13px}.legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--blue)}.legend-dot.venue{background:#e0a900}.demo-note{font-size:12px;color:#66798a;background:#edf3f7;border-radius:10px;padding:10px 12px;margin-top:9px}
-#savedScreen,#moreScreen{display:none}.empty-state{background:#fff;border:1px dashed #bdcbd7;border-radius:16px;padding:34px 20px;text-align:center;color:var(--muted)}.empty-state strong{display:block;color:var(--navy);font-size:18px;margin-bottom:5px}
-.search-results{display:none;position:absolute;left:18px;right:18px;top:calc(100% - 9px);background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;z-index:1200}.search-area{position:relative;max-width:1180px;margin:auto}.result-item{width:100%;border:0;background:#fff;text-align:left;padding:12px 15px;border-bottom:1px solid var(--line);display:block}.result-item:hover{background:var(--soft)}.result-item strong{display:block;color:var(--navy)}.result-item small{color:var(--muted)}
-@keyframes rise{from{transform:translateY(25px);opacity:.7}to{transform:translateY(0);opacity:1}}
-@media(max-width:760px){.container{padding:16px 14px 28px}.header-top{height:64px;padding:0 14px}.brand-copy strong{font-size:16px}.brand-copy span{font-size:11px}.crest{width:39px;height:39px}.header-search-row{padding:0 14px 12px}.building-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.venue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:220px}.hero-content{padding:24px 20px}.section-head h2{font-size:19px}}
-@media(max-width:430px){.building-grid{grid-template-columns:1fr}.category-row{grid-template-columns:repeat(2,minmax(0,1fr))}.venue-grid{grid-template-columns:1fr 1fr}.venue-visual{height:88px}.icon-button{width:39px;height:39px}.brand-copy span{max-width:185px;overflow:hidden;text-overflow:ellipsis}.hero p{font-size:14px}.nearby-strip{align-items:flex-start}.nearby-strip button{padding:9px 11px}}
-@media(min-width:900px){.app{padding-bottom:0}.bottom-nav{position:static;height:68px;border-top:1px solid var(--line)}.bottom-nav-inner{width:600px}.site-footer{padding-bottom:25px}}
+:root{--navy:#06213b;--blue:#174f7c;--yellow:#ffd400;--bg:#f5f8fc;--ink:#10263d;--muted:#64748b;--line:#e3eaf2;--white:#fff;--shadow:0 3px 14px #0a2a4512}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,Arial,sans-serif}.app{padding-bottom:78px}.header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:900;box-shadow:0 3px 12px #00182c35}.headtop{height:76px;max-width:1200px;margin:auto;padding:10px 18px;display:flex;align-items:center;gap:13px}.crest{width:52px;height:52px;border:2px solid #fff;border-radius:50%;background:#fff;color:#0b3150;display:grid;place-items:center;font-weight:900;font-size:12px;flex:none}.brand{border-left:2px solid #dce8f3;padding-left:15px;min-width:0;flex:1}.brand b{font-size:clamp(17px,3vw,25px);display:block;line-height:1.12}.brand small{font-size:12px;color:#e1eaf2;font-style:italic;display:block;margin-top:4px;white-space:nowrap}.headbtn{position:relative;border:0;background:transparent;color:#fff;font-size:25px;padding:5px}.count{position:absolute;right:-1px;top:-2px;background:var(--yellow);color:#071f36;border-radius:50%;font-size:11px;font-weight:900;padding:2px 6px}.searchline{max-width:1200px;margin:auto;padding:4px 17px 14px}.searchbox{height:54px;border-radius:24px;background:white;display:flex;align-items:center;padding:0 9px 0 17px;gap:12px;color:var(--navy)}.searchbox .glass{font-size:25px}.searchbox input{border:0;outline:0;min-width:0;flex:1;font-size:16px;color:var(--ink)}.searchbox button{border:0;background:var(--yellow);color:#061f38;width:65px;height:48px;border-radius:19px;font-size:23px;font-weight:900}.searcharea{position:relative}.results{display:none;position:absolute;top:59px;left:0;right:0;background:#fff;color:var(--ink);border-radius:13px;box-shadow:var(--shadow);overflow:hidden;z-index:1000}.results button{width:100%;text-align:left;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:#fff}.results button b{display:block}.results small{color:var(--muted)}
+main{max-width:1200px;margin:auto;padding:14px 14px 25px}.hero{height:clamp(230px,40vw,330px);border-radius:19px;overflow:hidden;position:relative;background:#123d60;margin:0 0 18px;box-shadow:var(--shadow)}.hero img{width:100%;height:100%;object-fit:cover;display:block}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#061f38f2 0%,#061f38b5 43%,transparent 85%)}.herotext{position:absolute;z-index:2;left:4%;top:50%;transform:translateY(-50%);color:#fff;max-width:48%}.herotext h1{font-size:clamp(24px,4vw,40px);line-height:1.05;margin:0 0 8px}.herotext h1 span{display:block;color:var(--yellow);font-size:1.55em;letter-spacing:1px}.herotext p{font-size:clamp(12px,1.7vw,17px);font-weight:650;margin:0 0 14px}.yellowbtn{background:var(--yellow);color:#061f38;border:0;border-radius:24px;padding:12px 18px;font-weight:900;font-size:15px}.dots{position:absolute;z-index:3;bottom:12px;left:50%;display:flex;gap:8px}.dots i{width:11px;height:11px;background:#fff;border-radius:50%}.dots i:first-child{background:var(--yellow)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 2px 24px}.stat{background:#fff;border:1px solid var(--line);border-radius:19px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:var(--shadow);text-align:center;padding:8px}.stat .ico{font-size:31px;line-height:1.1;color:var(--navy)}.stat b{font-size:23px;margin-top:3px}.stat span:last-child{font-size:14px;font-weight:650}.section{margin:0 0 23px}.sectitle{display:flex;align-items:center;justify-content:space-between;margin:0 3px 12px;gap:10px}.sectitle h2{font-size:22px;margin:0;color:#071f38;display:flex;align-items:center;gap:12px}.sectitle h2:before{content:"";width:6px;height:36px;border-radius:5px;background:var(--yellow)}.sectitle button{border:0;background:transparent;color:var(--blue);font-weight:850;font-size:15px;white-space:nowrap}.categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.category{border:1px solid var(--line);border-radius:17px;background:#fff;min-height:105px;box-shadow:var(--shadow);padding:10px 4px;color:var(--navy);font-weight:800}.category .ico{font-size:31px;display:block;margin-bottom:5px}.category span:last-child{font-size:13px;display:block}.sub{font-size:14px;color:#475569;margin:4px 0 0 25px}.nearby{display:grid;gap:11px}.venue{background:#fff;border:1px solid var(--line);border-radius:18px;padding:9px;display:grid;grid-template-columns:31% 1fr auto;align-items:center;gap:12px;box-shadow:var(--shadow)}.venue img{width:100%;height:112px;object-fit:cover;border-radius:13px;background:#dbe5ed}.vinfo{min-width:0}.vinfo h3{font-size:19px;margin:0 0 4px;color:#09233d}.vinfo p{font-size:14px;margin:0 0 11px;color:#334155}.location{font-size:12px;font-weight:700;color:#132c45}.vactions{display:flex;flex-direction:column;align-items:stretch;gap:8px}.distance{background:#e9f2fc;border-radius:22px;padding:8px 11px;font-weight:850;white-space:nowrap}.viewbtn{border:0;border-radius:22px;background:#174f7c;color:#fff;padding:12px 13px;font-weight:850;white-space:nowrap}.empty{background:#fff;padding:25px;text-align:center;border:1px dashed #b9c9d8;border-radius:15px;color:var(--muted)}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:78px;background:var(--navy);display:grid;grid-template-columns:repeat(4,1fr);z-index:1100;border-top:3px solid #173e5e}.bottom button{border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:15px}.bottom button .ico{font-size:28px;line-height:1}.bottom button.active{color:var(--yellow);border-bottom:4px solid var(--yellow);font-weight:900}
+.screen{display:none}.screen.active{display:block}.maptools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.maptools button,.pill{border:1px solid var(--line);background:#fff;border-radius:20px;padding:9px 13px;font-weight:750;color:var(--navy)}.maptools button.on{background:var(--navy);color:#fff}#map{height:65vh;min-height:360px;border-radius:16px;z-index:1}.note{background:#eaf2f8;padding:11px;border-radius:10px;font-size:12px;color:#52677b;margin-top:10px}.savedlist{display:grid;gap:10px}.saveditem{background:#fff;padding:13px;border-radius:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line)}.saveditem button{border:0;background:#eaf2f8;border-radius:10px;padding:9px}.moregrid{display:grid;gap:10px}.moregrid button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;text-align:left;font-weight:800;color:var(--navy)}
+.overlay{display:none;position:fixed;inset:0;background:#00182c99;z-index:2000;align-items:flex-end;justify-content:center}.overlay.show{display:flex}.sheet{background:#fff;width:min(680px,100%);max-height:88vh;overflow:auto;border-radius:23px 23px 0 0;padding:14px 20px 28px;box-shadow:0 -8px 30px #00182c44}.handle{width:45px;height:5px;background:#cbd5e1;border-radius:8px;margin:0 auto 13px}.sheethead{display:flex;align-items:center;justify-content:space-between;gap:10px}.sheet h2{margin:0;color:var(--navy);font-size:22px}.x{width:37px;height:37px;border:0;border-radius:50%;background:#edf3f8;font-size:24px}.sheet p{color:#526477}.detail{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px}.detail span{color:var(--muted)}.detail b{text-align:right}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.actions button{flex:1;min-width:125px;border:0;border-radius:11px;background:var(--blue);color:#fff;padding:12px;font-weight:800}.actions button.alt{background:#eaf2f8;color:var(--navy)}.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:3000;background:#08243e;color:#fff;padding:12px 18px;border-radius:24px;box-shadow:var(--shadow);display:none;max-width:90%;text-align:center}
+@media(min-width:800px){.app{padding-bottom:0}.bottom{position:static;height:75px;max-width:1200px;margin:auto;border-radius:14px 14px 0 0}.bottom button{font-size:14px}.hero{margin-top:5px}.venue{grid-template-columns:230px 1fr auto}.venue img{height:135px}}
+@media(max-width:560px){main{padding:12px 12px 22px}.headtop{height:74px;padding:8px 13px;gap:9px}.crest{width:47px;height:47px}.brand{padding-left:11px}.brand small{font-size:10px;white-space:normal;line-height:1.1}.headbtn{font-size:23px;padding:3px}.searchline{padding:4px 12px 13px}.searchbox{height:52px}.hero{height:245px}.herotext{max-width:57%;left:4%}.herotext p{line-height:1.25}.stats{gap:8px;margin-bottom:23px}.stat{min-height:102px;border-radius:17px}.stat .ico{font-size:28px}.stat b{font-size:21px}.stat span:last-child{font-size:12px}.sectitle h2{font-size:20px}.categories{gap:7px}.category{min-height:100px;border-radius:16px}.category span:last-child{font-size:12px}.venue{grid-template-columns:32% 1fr;gap:10px;padding:8px}.venue img{height:104px}.vinfo h3{font-size:17px;line-height:1.15}.vinfo p{font-size:13px;line-height:1.25;margin-bottom:7px}.location{font-size:11px}.vactions{grid-column:2;flex-direction:row;justify-content:flex-end;align-items:center}.distance{font-size:12px;padding:7px 9px}.viewbtn{padding:10px 12px;font-size:13px}.bottom{height:78px}.bottom button{font-size:14px}}
+@media(max-width:370px){.brand b{font-size:16px}.brand small{font-size:9px}.categories{grid-template-columns:repeat(3,1fr)}.vinfo h3{font-size:15px}.distance{display:none}.viewbtn{width:100%}.vactions{grid-column:2}}
 </style>
 </head>
-<body>
-<div class="app">
-<header class="site-header">
-  <div class="header-top">
-    <div class="brand">
-      <div class="crest">MUST</div>
-      <div class="brand-copy"><strong>MUST Venue Finder</strong><span>Mbeya University of Science and Technology</span></div>
-    </div>
-    <div class="header-actions">
-      <button class="icon-button" aria-label="Notifications" onclick="showNotice()" title="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i class="notification-dot"></i></button>
-      <button class="icon-button" aria-label="Admin account" onclick="showNotice('Admin account demo')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
-    </div>
-  </div>
-  <div class="header-search-row">
-    <div class="search-area">
-      <label class="search-wrap"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="searchInput" type="search" placeholder="Search Building, Wing or Venue..." autocomplete="off" oninput="searchItems(this.value)" onkeydown="if(event.key==='Enter')openFirstResult()"><button class="mic" onclick="showNotice('Voice search will be available in the connected app')" aria-label="Voice search"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button></label>
-      <div class="search-results" id="searchResults"></div>
-    </div>
-  </div>
-</header>
-
-<main class="container" id="homeScreen">
-  <section class="section hero">
-    <div class="hero-content"><span class="eyebrow">CAMPUS NAVIGATION</span><h1>Find your destination at MUST</h1><p>Discover campus buildings, locate venues and find your way around Mbeya University of Science and Technology.</p><button class="primary-btn" onclick="showScreen('map')">Explore Campus Map <span>→</span></button></div><div class="hero-dots"><span></span><span></span><span></span></div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><div><h2>Explore Buildings</h2><p>Choose a building to discover its wings and venues.</p></div><button class="text-link" onclick="showScreen('map')">View map →</button></div>
-    <div class="building-grid" id="buildingGrid">
-      <button class="building-card" onclick="openBuilding('Academic Block')"><span class="building-symbol">▥</span><span><strong>Academic Block</strong><small>Teaching and learning spaces</small></span><span class="chevron">›</span></button>
-      <button class="building-card" onclick="openBuilding('Administration')"><span class="building-symbol">▤</span><span><strong>Administration</strong><small>University administration</small></span><span class="chevron">›</span></button>
-      <button class="building-card" onclick="openBuilding('Dr Magufuli Library')"><span class="building-symbol">▥</span><span><strong>Dr Magufuli Library</strong><small>Library and study spaces</small></span><span class="chevron">›</span></button>
-      <button class="building-card" onclick="openBuilding('Workshop')"><span class="building-symbol">⚙</span><span><strong>Workshop</strong><small>Practical training facilities</small></span><span class="chevron">›</span></button>
-      <button class="building-card" onclick="openBuilding('COSTE')"><span class="building-symbol">⌘</span><span><strong>COSTE</strong><small>College facilities</small></span><span class="chevron">›</span></button>
-      <button class="building-card" onclick="openBuilding('Estate Wing')"><span class="building-symbol">⌂</span><span><strong>Estate Wing</strong><small>Campus estate services</small></span><span class="chevron">›</span></button>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><div><h2>Browse Categories</h2><p>Find the type of place you need.</p></div></div>
-    <div class="category-row">
-      <button class="category-card" onclick="categorySearch('Lecture')"><span class="cat-icon">▤</span><strong>Lecture Rooms</strong><small>Classes and lectures</small></button>
-      <button class="category-card" onclick="categorySearch('Office')"><span class="cat-icon">▣</span><strong>Offices</strong><small>Staff and services</small></button>
-      <button class="category-card" onclick="categorySearch('Laboratory')"><span class="cat-icon">⚗</span><strong>Laboratories</strong><small>Practical learning</small></button>
-      <button class="category-card" onclick="categorySearch('Service')"><span class="cat-icon">＋</span><strong>Student Services</strong><small>Help and support</small></button>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><div><h2>Quick Actions</h2><p>Get to the tools you need.</p></div></div>
-    <div class="quick-grid">
-      <button class="quick-card" onclick="showScreen('map')"><span class="quick-icon">⌖</span>Campus Map</button>
-      <button class="quick-card" onclick="showMyLocation()"><span class="quick-icon">◎</span>My Location</button>
-      <button class="quick-card" onclick="showScreen('saved')"><span class="quick-icon">♡</span>Saved Venues</button>
-      <button class="quick-card" onclick="showNotice('Directions demo: select a venue from the map to begin')"><span class="quick-icon">➤</span>Get Directions</button>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><div><h2>Nearby Venues</h2><p>Places around your current location.</p></div><button class="text-link" onclick="showScreen('map')">See map →</button></div>
-    <div class="nearby-strip"><span class="nearby-pin">⌖</span><div><strong>Discover venues near you</strong><p>Enable location access to explore nearby campus destinations.</p></div><button class="small-btn primary" onclick="showMyLocation()">Locate me</button></div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><div><h2>Popular Venues</h2><p>Frequently visited campus destinations.</p></div><button class="text-link" onclick="showScreen('map')">Explore all →</button></div>
-    <div class="venue-grid">
-      <article class="venue-card"><div class="venue-visual">▤</div><div class="venue-body"><strong>University Library</strong><div class="venue-meta">Dr Magufuli Library · Study</div><div class="venue-actions"><button class="small-btn primary" onclick="openVenue('University Library','Dr Magufuli Library','Study area')">View venue</button><button class="small-btn" onclick="saveVenue('University Library')">♡ Save</button></div></div></article>
-      <article class="venue-card"><div class="venue-visual">▥</div><div class="venue-body"><strong>Lecture Room</strong><div class="venue-meta">Academic Block · Teaching</div><div class="venue-actions"><button class="small-btn primary" onclick="openVenue('Lecture Room','Academic Block','Lecture room')">View venue</button><button class="small-btn" onclick="saveVenue('Lecture Room')">♡ Save</button></div></div></article>
-      <article class="venue-card"><div class="venue-visual">⚙</div><div class="venue-body"><strong>Engineering Workshop</strong><div class="venue-meta">Workshop · Practical</div><div class="venue-actions"><button class="small-btn primary" onclick="openVenue('Engineering Workshop','Workshop','Practical facility')">View venue</button><button class="small-btn" onclick="saveVenue('Engineering Workshop')">♡ Save</button></div></div></article>
-    </div>
-  </section>
+<body><div class="app">
+<header class="header"><div class="headtop"><div class="crest">MUST<br>⚛</div><div class="brand"><b>MUST Venue Finder</b><small>Mbeya University of Science and Technology</small></div><button class="headbtn" aria-label="Notifications" onclick="notify('You have 2 demo notifications.')">♧<span class="count">2</span></button><button class="headbtn" aria-label="Account" onclick="openAccount()">◉⌄</button></div><div class="searchline"><div class="searcharea"><div class="searchbox"><span class="glass">⌕</span><input id="search" placeholder="Search for a venue..." autocomplete="off"><button onclick="runSearch()">⌕</button></div><div class="results" id="results"></div></div></div></header>
+<main>
+<section id="home" class="screen active">
+<div class="hero"><img src="https://images.unsplash.com/photo-1562774053-701939374585?w=1400&auto=format&fit=crop&q=85" alt="University campus building"><div class="herotext"><h1>Find Your Way at<span>MUST</span></h1><p>Explore all venues across Mbeya University of Science and Technology</p><button class="yellowbtn" onclick="go('map')">Find Venues　➜</button></div><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="stats"><button class="stat" onclick="go('map')"><span class="ico">♜</span><b>6+</b><span>Buildings</span></button><button class="stat" onclick="notify('Select a venue and tap Get Directions to preview navigation.')"><span class="ico">⌖</span><b>Easy</b><span>Navigation</span></button><button class="stat" onclick="document.getElementById('search').focus()"><span class="ico">ϟ</span><b>Fast</b><span>Search</span></button><button class="stat" onclick="go('map')"><span class="ico">▦</span><b>All Venues</b><span>Explore campus</span></button></div>
+<section class="section"><div class="sectitle"><h2>Venue Categories</h2><button onclick="showAllCategories()">View All　➜</button></div><div class="categories" id="categories">
+<button class="category" onclick="filterCategory('Academic')"><span class="ico">🎓</span><span>Academic</span></button><button class="category" onclick="filterCategory('Administration')"><span class="ico">🏛</span><span>Administration</span></button><button class="category" onclick="filterCategory('Library')"><span class="ico">📖</span><span>Library</span></button><button class="category" onclick="filterCategory('Workshop')"><span class="ico">🔧</span><span>Workshop</span></button><button class="category" onclick="filterCategory('COSTE')"><span class="ico">⚙️</span><span>COSTE</span></button><button class="category" onclick="filterCategory('Estate Wing')"><span class="ico">⌂</span><span>Estate Wing</span></button>
+</div></section>
+<section class="section"><div class="sectitle"><div><h2>Nearby Venues</h2><p class="sub">Find venues around you at MUST</p></div><button onclick="locate()">◎ Locate</button></div><div class="nearby" id="nearby"></div></section>
+</section>
+<section id="mapScreen" class="screen"><div class="sectitle"><h2>Campus Map</h2><button onclick="locate()">◎ My Location</button></div><div class="maptools"><button class="on" onclick="mapFilter('all',this)">All</button><button onclick="mapFilter('building',this)">Buildings</button><button onclick="mapFilter('venue',this)">Venues</button></div><div id="map"></div><p class="note">DEMO DATA: Map markers use sample coordinates for interface testing only. Replace them with verified campus GPS coordinates before real navigation.</p></section>
+<section id="savedScreen" class="screen"><div class="sectitle"><h2>Saved Venues</h2></div><div class="savedlist" id="savedList"></div></section>
+<section id="moreScreen" class="screen"><div class="sectitle"><h2>More</h2></div><div class="moregrid"><button onclick="notify('About MUST Venue Finder — campus venue discovery and navigation demo.')">ⓘ　About MUST Venue Finder</button><button onclick="notify('Help: Search a venue, open its details, save it or preview directions.')">?　Help & Support</button><button onclick="notify('Language selector is a demo control.')">文　Language: English</button><button onclick="openAccount()">◉　Account / Admin demo</button><button onclick="exportSaved()">⇩　Export saved venues</button></div></section>
 </main>
-
-<main class="container" id="mapScreen">
-  <section class="section-head"><div><h2>Campus Map</h2><p>Explore Buildings and individual Venues on the map.</p></div></section>
-  <div class="map-toolbar"><button class="selected" id="allPins" onclick="setMapFilter('all',this)">All locations</button><button id="buildingPins" onclick="setMapFilter('building',this)">Buildings</button><button id="venuePins" onclick="setMapFilter('venue',this)">Venues</button><button onclick="showMyLocation()">◎ My Location</button></div>
-  <div id="campusMap"></div>
-  <div class="map-legend"><span><i class="legend-dot"></i> Building</span><span><i class="legend-dot venue"></i> Venue</span></div>
-  <div class="demo-note">Demo map only: marker positions are illustrative placeholders, not verified campus GPS coordinates. Official Building and Venue coordinates will be connected from the project database.</div>
-</main>
-
-<main class="container" id="savedScreen">
-  <section class="section-head"><div><h2>Saved Venues</h2><p>Your favourite campus destinations.</p></div></section>
-  <div id="savedList" class="empty-state"><strong>No saved venues yet</strong>Save a venue to find it quickly later.</div>
-</main>
-
-<main class="container" id="moreScreen">
-  <section class="section-head"><div><h2>More</h2><p>More information and app options.</p></div></section>
-  <div class="building-grid">
-    <button class="building-card" onclick="showNotice('About MUST Venue Finder')"><span class="building-symbol">ⓘ</span><span><strong>About</strong><small>About the campus navigation system</small></span><span class="chevron">›</span></button>
-    <button class="building-card" onclick="showNotice('Help and support')"><span class="building-symbol">?</span><span><strong>Help & Support</strong><small>Get help using the system</small></span><span class="chevron">›</span></button>
-    <button class="building-card" onclick="showNotice('Language settings demo')"><span class="building-symbol">文</span><span><strong>Language</strong><small>English / Kiswahili</small></span><span class="chevron">›</span></button>
-  </div>
-</main>
-
-<footer class="site-footer"><strong>MUST Venue Finder</strong><br>Campus navigation for Mbeya University of Science and Technology<br>Demo interface · Data and navigation services are not connected yet.</footer>
-<nav class="bottom-nav" aria-label="Main navigation"><div class="bottom-nav-inner">
-  <button class="tab active" data-screen="home" onclick="showScreen('home')"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-  <button class="tab" data-screen="map" onclick="showScreen('map')"><svg viewBox="0 0 24 24"><path d="M3 6 9 3l6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>Map</button>
-  <button class="tab" data-screen="saved" onclick="showScreen('saved')"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>Saved</button>
-  <button class="tab" data-screen="more" onclick="showScreen('more')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</button>
-</div></nav>
-</div>
-
-<div class="overlay" id="detailOverlay" onclick="if(event.target===this)closeSheet()"><section class="sheet" id="detailSheet"><div class="sheet-handle"></div><div class="sheet-top"><h2 id="sheetTitle">Venue details</h2><button class="close" onclick="closeSheet()" aria-label="Close">×</button></div><p id="sheetSubtitle">Details</p><div id="sheetRows"></div><div class="sheet-actions" id="sheetActions"></div></section></div>
-<div class="overlay" id="noticeOverlay" onclick="if(event.target===this)this.classList.remove('show')"><section class="sheet"><div class="sheet-top"><h2>Notice</h2><button class="close" onclick="document.getElementById('noticeOverlay').classList.remove('show')">×</button></div><p id="noticeText">This feature is part of the demo interface.</p></section></div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<nav class="bottom"><button class="active" data-tab="home" onclick="go('home')"><span class="ico">⌂</span>Home</button><button data-tab="map" onclick="go('map')"><span class="ico">●</span>Map</button><button data-tab="saved" onclick="go('saved')"><span class="ico">♧</span>Saved</button><button data-tab="more" onclick="go('more')"><span class="ico">•••</span>More</button></nav></div>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="handle"></div><div class="sheethead"><h2 id="detailTitle">Venue details</h2><button class="x" onclick="closeSheet()">×</button></div><p id="detailSub"></p><div id="detailRows"></div><div class="actions" id="detailActions"></div></div></div>
+<div class="overlay" id="noticeOverlay" onclick="if(event.target===this)this.classList.remove('show')"><div class="sheet"><div class="sheethead"><h2>Notice</h2><button class="x" onclick="document.getElementById('noticeOverlay').classList.remove('show')">×</button></div><p id="noticeText"></p></div></div><div class="toast" id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
-const campusCenter=[-8.895,33.445];
-const buildingData=[
- {name:'Academic Block',lat:-8.8947,lng:33.4448,desc:'Teaching and learning spaces'},
- {name:'Administration',lat:-8.8955,lng:33.4456,desc:'University administration'},
- {name:'Dr Magufuli Library',lat:-8.8960,lng:33.4442,desc:'Library and study spaces'},
- {name:'Workshop',lat:-8.8942,lng:33.4460,desc:'Practical training facilities'},
- {name:'COSTE',lat:-8.8965,lng:33.4451,desc:'College facilities'},
- {name:'Estate Wing',lat:-8.8939,lng:33.4440,desc:'Campus estate services'}
-];
-const venueData=[
- {name:'University Library',building:'Dr Magufuli Library',lat:-8.8961,lng:33.4444,category:'Study area'},
- {name:'Lecture Room',building:'Academic Block',lat:-8.8945,lng:33.4450,category:'Lecture room'},
- {name:'Engineering Workshop',building:'Workshop',lat:-8.8940,lng:33.4462,category:'Practical facility'}
-];
-let map=null,buildingLayer=null,venueLayer=null,saved=[];
-function showScreen(name){
- ['home','map','saved','more'].forEach(s=>document.getElementById(s+'Screen').style.display=s===name?'block':'none');
- document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));
- document.getElementById('searchResults').style.display='none';
- if(name==='map')setTimeout(initMap,80);
- if(name==='saved')renderSaved();
- window.scrollTo({top:0,behavior:'smooth'});
-}
-function initMap(){
- if(map){map.invalidateSize();return}
- if(!window.L){document.getElementById('campusMap').innerHTML='Map library could not load. Connect to the internet and refresh.';return}
- map=L.map('campusMap').setView(campusCenter,17);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
- buildingLayer=L.markerClusterGroup();
- venueLayer=L.layerGroup();
- buildingData.forEach(b=>{
-  const m=L.marker([b.lat,b.lng]).bindPopup('<strong>'+b.name+'</strong><br>'+b.desc+'<br><button onclick="openBuilding(\''+b.name+'\')">View Building</button>');
-  buildingLayer.addLayer(m);
- });
- venueData.forEach(v=>{
-  const icon=L.divIcon({className:'',html:'<div style="width:16px;height:16px;border-radius:50%;background:#e0a900;border:3px solid white;box-shadow:0 1px 6px #0006"></div>',iconSize:[16,16],iconAnchor:[8,8]});
-  L.marker([v.lat,v.lng],{icon}).bindPopup('<strong>'+v.name+'</strong><br>'+v.building+'<br><button onclick="openVenue(\''+v.name+'\',\''+v.building+'\',\''+v.category+'\')">View Venue</button>').addTo(venueLayer);
- });
- map.addLayer(buildingLayer);map.addLayer(venueLayer);
- map.on('zoomend',()=>{if(map.getZoom()<16){if(map.hasLayer(venueLayer))map.removeLayer(venueLayer)}else if(!map.hasLayer(venueLayer))map.addLayer(venueLayer)});
-}
-function setMapFilter(type,button){
- document.querySelectorAll('.map-toolbar button').forEach(b=>b.classList.remove('selected'));button.classList.add('selected');initMap();
- if(!map)return;
- if(type==='all'){if(!map.hasLayer(buildingLayer))map.addLayer(buildingLayer);if(!map.hasLayer(venueLayer))map.addLayer(venueLayer)}
- if(type==='building'){if(!map.hasLayer(buildingLayer))map.addLayer(buildingLayer);if(map.hasLayer(venueLayer))map.removeLayer(venueLayer)}
- if(type==='venue'){if(map.hasLayer(buildingLayer))map.removeLayer(buildingLayer);if(!map.hasLayer(venueLayer))map.addLayer(venueLayer);map.setZoom(Math.max(16,map.getZoom()))}
-}
-function openBuilding(name){
- const venues=venueData.filter(v=>v.building===name);
- openSheet(name,'Building details · Building → Wing → Floor → Venue',[
-  ['Type','Campus building'],['Wings','To be loaded from database'],['Venues',venues.length?venues.map(v=>v.name).join(', '):'Venue list will appear here']
- ],[
-  ['View on map',()=>{closeSheet();showScreen('map')}],
-  ['View venues',()=>{closeSheet();showNotice('The Building details page will list Wings, Floors and Venues from the project database.')}]
- ]);
-}
-function openVenue(name,building,category){
- openSheet(name,'Venue details',[
-  ['Building',building],['Wing','To be loaded'],['Floor','To be loaded'],['Category',category],['Walking route','Available when route data is connected']
- ],[
-  ['View on map',()=>{closeSheet();showScreen('map')}],
-  ['Get directions',()=>showNotice('Walking navigation will use verified pedestrian paths and live location.')],
-  ['Save venue',()=>{saveVenue(name);closeSheet()}],
-  ['Download',()=>showNotice('Choose offline in-app save or download to device when connected.')]
- ]);
-}
-function openSheet(title,subtitle,rows,actions){
- document.getElementById('sheetTitle').textContent=title;document.getElementById('sheetSubtitle').textContent=subtitle;
- document.getElementById('sheetRows').innerHTML=rows.map(r=>'<div class="detail-row"><span>'+r[0]+'</span><strong>'+r[1]+'</strong></div>').join('');
- document.getElementById('sheetActions').innerHTML='';
- actions.forEach(a=>{const b=document.createElement('button');b.className='outline-btn';b.textContent=a[0];b.onclick=a[1];document.getElementById('sheetActions').appendChild(b)});
- document.getElementById('detailOverlay').classList.add('show');
-}
-function closeSheet(){document.getElementById('detailOverlay').classList.remove('show')}
-function showNotice(message='Notifications are part of this demo interface.'){document.getElementById('noticeText').textContent=message;document.getElementById('noticeOverlay').classList.add('show')}
-function saveVenue(name){if(!saved.includes(name))saved.push(name);showNotice(name+' saved to your favourites.')}
-function renderSaved(){const el=document.getElementById('savedList');if(!saved.length){el.className='empty-state';el.innerHTML='<strong>No saved venues yet</strong>Save a venue to find it quickly later.';return}el.className='building-grid';el.innerHTML=saved.map(n=>'<div class="building-card"><span class="building-symbol">♡</span><span><strong>'+n+'</strong><small>Saved venue</small></span><button class="small-btn" onclick="removeSaved(\''+n+'\')">Remove</button></div>').join('')}
-function removeSaved(name){saved=saved.filter(x=>x!==name);renderSaved()}
-function searchItems(value){
- const box=document.getElementById('searchResults');const q=value.trim().toLowerCase();
- if(!q){box.style.display='none';return}
- const all=[...buildingData.map(b=>({name:b.name,type:'Building',sub:b.desc,action:()=>openBuilding(b.name)})),...venueData.map(v=>({name:v.name,type:'Venue',sub:v.building+' · '+v.category,action:()=>openVenue(v.name,v.building,v.category)}))];
- const matches=all.filter(x=>(x.name+' '+x.sub).toLowerCase().includes(q));
- box.innerHTML=matches.length?matches.map((x,i)=>'<button class="result-item" onclick="chooseSearchResult('+i+')"><strong>'+x.name+'</strong><small>'+x.type+' · '+x.sub+'</small></button>').join():'<div class="result-item">No matching Building, Wing or Venue found.</div>';
- window.searchMatches=matches;box.style.display='block';
-}
-function chooseSearchResult(i){const x=window.searchMatches?.[i];if(x){document.getElementById('searchResults').style.display='none';document.getElementById('searchInput').value=x.name;x.action()}}
-function openFirstResult(){if(window.searchMatches?.length)chooseSearchResult(0)}
-function categorySearch(category){document.getElementById('searchInput').value=category;searchItems(category);document.getElementById('searchInput').focus();window.scrollTo({top:0,behavior:'smooth'})}
-function showMyLocation(){
- showScreen('map');setTimeout(()=>{
-  if(!navigator.geolocation){showNotice('Location is not supported by this browser.');return}
-  navigator.geolocation.getCurrentPosition(pos=>{if(map){map.setView([pos.coords.latitude,pos.coords.longitude],19);L.circleMarker([pos.coords.latitude,pos.coords.longitude],{radius:8,color:'#1E5F8A',fillColor:'#FFD700',fillOpacity:1}).addTo(map).bindPopup('Your current location').openPopup()}},()=>showNotice('Please allow location access to show your position.'),{enableHighAccuracy:true,timeout:12000});
- },250);
-}
-</script>
-</body>
-</html>
+const buildings=[
+{name:'Academic Block',desc:'Lecture rooms and offices',lat:-8.8947,lng:33.4448,image:'https://images.unsplash.com/photo-1562774053-701939374585?w=700&auto=format&fit=crop&q=80'},
+{name:'Administration',desc:'University administration',lat:-8.8955,lng:33.4456,image:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=700&auto=format&fit=crop&q=80'},
+{name:'Dr Magufuli Library',desc:'Books and study resources',lat:-8.8960,lng:33.4442,image:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=700&auto=format&fit=crop&q=80'},
+{name:'Workshop',desc:'Technical workshops and labs',lat:-8.8942,lng:33.4460,image:'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=700&auto=format&fit=crop&q=80'},
+{name:'COSTE',desc:'College facilities and learning',lat:-8.8965,lng:33.4451,image:'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=700&auto=format&fit=crop&q=80'},
+{name:'Estate Wing',desc:'Campus estate services',lat:-8.8939,lng:33.4440,image:'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=700&auto=format&fit=crop&q=80'}];
+const venues=[
+{name:'Academic Block',title:'Academic Block',desc:'Lecture rooms and offices',building:'Academic Block',category:'Academic',lat:-8.8947,lng:33.4448,image:buildings[0].image,distance:'0.2 km'},
+{name:'Dr Magufuli Library',title:'Dr Magufuli Library',desc:'Books and study resources',building:'Dr Magufuli Library',category:'Library',lat:-8.8960,lng:33.4442,image:buildings[2].image,distance:'0.5 km'},
+{name:'Workshop',title:'Workshop',desc:'Technical workshops and labs',building:'Workshop',category:'Workshop',lat:-8.8942,lng:33.4460,image:buildings[3].image,distance:'0.8 km'},
+{name:'Administration Offices',title:'Administration Offices',desc:'University administration services',building:'Administration',category:'Administration',lat:-8.8955,lng:33.4456,image:buildings[1].image,distance:'0.6 km'},
+{name:'COSTE Learning Centre',title:'COSTE Learning Centre',desc:'College learning facilities',building:'COSTE',category:'COSTE',lat:-8.8965,lng:33.4451,image:buildings[4].image,distance:'0.9 km'},
+{name:'Estate Services Office',title:'Estate Services Office',desc:'Campus estate and maintenance',building:'Estate Wing',category:'Estate Wing',lat:-8.8939,lng:33.4440,image:buildings[5].image,distance:'0.4 km'}];
+let saved=JSON.parse(localStorage.getItem('mustDemoSaved')||'[]'),map=null,bLayer=null,vLayer=null,routeLayer=null,activeFilter='all',currentVenue=null;
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600)}
+function notify(msg){document.getElementById('noticeText').textContent=msg;document.getElementById('noticeOverlay').classList.add('show')}
+function go(tab){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(tab==='home'?'home':tab+'Screen').classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.getElementById('results').style.display='none';if(tab==='map')setTimeout(initMap,100);if(tab==='saved')renderSaved();window.scrollTo({top:0,behavior:'smooth'})}
+function renderNearby(list=venues){let root=document.getElementById('nearby');root.innerHTML=list.map(v=>'<article class="venue"><img src="'+v.image+'" alt="'+v.title+' photo"><div class="vinfo"><h3>'+v.title+'</h3><p>'+v.desc+'</p><span class="location">📍 MUST Main Campus</span></div><div class="vactions"><span class="distance">➤ '+v.distance+'</span><button class="viewbtn" onclick="openVenue(\''+v.title+'\')">View Details　➜</button></div></article>').join('')||'<div class="empty">No matching venues in this category.</div>'}
+function openVenue(name){let v=venues.find(x=>x.title===name)||venues.find(x=>x.name===name);if(!v)return;currentVenue=v;sheet(v.title,'Venue information and available demo actions',[['Building',v.building],['Wing','Sample Wing'],['Floor','Ground Floor'],['Category',v.category],['Location','MUST Main Campus'],['Coordinates',v.lat.toFixed(4)+', '+v.lng.toFixed(4)],['Status','Demo venue']],[
+['Get Directions',()=>startRoute(v)],['Save',()=>save(v.title)],['Download',()=>downloadVenue(v)],['Close',closeSheet]
+])}
+function openBuilding(name){let b=buildings.find(x=>x.name===name);if(!b)return;sheet(name,'Building details · Building → Wing → Floor → Venue',[['Building',b.name],['Description',b.desc],['Wings','Sample Wing A, Sample Wing B'],['Venues',venues.filter(v=>v.building===name).map(v=>v.title).join(', ')||'No demo venue']], [['View on Map',()=>{closeSheet();go('map');setTimeout(()=>map&&map.setView([b.lat,b.lng],18),250)}],['View Venues',()=>{closeSheet();renderNearby(venues.filter(v=>v.building===name));document.querySelector('#home .sectitle h2').textContent='Venues in '+name;go('home')}],['Close',closeSheet]])}
+function sheet(title,sub,rows,buttons){document.getElementById('detailTitle').textContent=title;document.getElementById('detailSub').textContent=sub;document.getElementById('detailRows').innerHTML=rows.map(r=>'<div class="detail"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');let a=document.getElementById('detailActions');a.innerHTML='';buttons.forEach((x,i)=>{let b=document.createElement('button');b.textContent=x[0];if(i===buttons.length-1)b.className='alt';b.onclick=x[1];a.appendChild(b)});document.getElementById('overlay').classList.add('show')}
+function closeSheet(){document.getElementById('overlay').classList.remove('show')}
+function save(name){if(!saved.includes(name))saved.push(name);localStorage.setItem('mustDemoSaved',JSON.stringify(saved));toast('Saved to your favourites');closeSheet();renderSaved()}
+function removeSaved(name){saved=saved.filter(x=>x!==name);localStorage.setItem('mustDemoSaved',JSON.stringify(saved));renderSaved()}
+function renderSaved(){let el=document.getElementById('savedList');el.innerHTML=saved.length?saved.map(n=>'<div class="saveditem"><b>♡　'+n+'</b><div><button onclick="openVenue(\''+n+'\')">View</button> <button onclick="removeSaved(\''+n+'\')">Remove</button></div></div>').join():'<div class="empty">♡<br><b>No saved venues yet</b><br>Tap Save on a venue to add it here.</div>'}
+function downloadVenue(v){let blob=new Blob([JSON.stringify({demo:true,venue:v,downloadedAt:new Date().toISOString()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=v.title.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.json';a.click();URL.revokeObjectURL(url);toast('Venue details downloaded as JSON')}
+function exportSaved(){let blob=new Blob([JSON.stringify(saved,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='must-saved-venues-demo.json';a.click();URL.revokeObjectURL(url)}
+function runSearch(){let q=document.getElementById('search').value.trim().toLowerCase();if(!q){document.getElementById('search').focus();return}let match=venues.find(v=>(v.title+' '+v.building+' '+v.category+' '+v.desc).toLowerCase().includes(q))||buildings.find(b=>b.name.toLowerCase().includes(q));if(match){document.getElementById('results').style.display='none';match.title?openVenue(match.title):openBuilding(match.name)}else{document.getElementById('results').innerHTML='<button>No matching venue found. Try another name.</button>';document.getElementById('results').style.display='block'}}
+document.getElementById('search').addEventListener('input',e=>{let q=e.target.value.toLowerCase().trim(),r=document.getElementById('results');if(!q){r.style.display='none';return}let all=[...venues.map(v=>({name:v.title,sub:v.building,fn:()=>openVenue(v.title)})),...buildings.map(b=>({name:b.name,sub:'Building',fn:()=>openBuilding(b.name)}))].filter(x=>(x.name+' '+x.sub).toLowerCase().includes(q));r.innerHTML=all.length?all.map((x,i)=>'<button data-index="'+i+'"><b>'+x.name+'</b><small>'+x.sub+'</small></button>').join(''):'<button>No matching result</button>';r.style.display='block';[...r.querySelectorAll('button[data-index]')].forEach((b,i)=>b.onclick=()=>{r.style.display='none';all[i].fn()})});
+function filterCategory(cat){let found=venues.filter(v=>v.category===cat||v.building===cat);renderNearby(found);document.querySelector('#home .sectitle h2').textContent=cat+' Venues';toast(found.length+' demo result(s)')}
+function showAllCategories(){renderNearby(venues);document.querySelector('#home .sectitle h2').textContent='Nearby Venues';toast('Showing all demo venues')}
+function openAccount(){sheet('Account / Admin Demo','This is a front-end demonstration only.',[['Account','Guest visitor'],['Role','Demo user'],['Admin panel','Not connected']], [['Demo notice',()=>notify('Admin tools and authentication are not connected in this demo.')],['Close',closeSheet]])}
+function initMap(){if(map){map.invalidateSize();return}if(!window.L){document.getElementById('map').textContent='Map library did not load. Please refresh while connected to the internet.';return}map=L.map('map').setView([-8.895,33.445],17);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'}).addTo(map);bLayer=L.markerClusterGroup();vLayer=L.layerGroup();buildings.forEach(b=>bLayer.addLayer(L.marker([b.lat,b.lng]).bindPopup('<b>'+b.name+'</b><br>'+b.desc+'<br><button onclick="openBuilding(\''+b.name+'\')">Building details</button>')));venues.forEach(v=>{let icon=L.divIcon({className:'',html:'<div style="width:17px;height:17px;background:#ffd400;border:3px solid white;border-radius:50%;box-shadow:0 1px 6px #123"></div>',iconSize:[17,17]});L.marker([v.lat,v.lng],{icon}).bindPopup('<b>'+v.title+'</b><br>'+v.building+'<br><button onclick="openVenue(\''+v.title+'\')">View details</button>').addTo(vLayer)});map.addLayer(bLayer);map.addLayer(vLayer)}
+function mapFilter(type,btn){activeFilter=type;document.querySelectorAll('.maptools button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');initMap();if(!map)return;if(type==='all'){map.addLayer(bLayer);map.addLayer(vLayer)}if(type==='building'){map.addLayer(bLayer);map.removeLayer(vLayer)}if(type==='venue'){map.removeLayer(bLayer);map.addLayer(vLayer);map.setZoom(Math.max(map.getZoom(),17))}}
+function locate(){go('map');setTimeout(()=>{if(!navigator.geolocation){notify('Location is not supported on this device.');return}navigator.geolocation.getCurrentPosition(p=>{let pos=[p.coords.latitude,p.coords.longitude];map.setView(pos,19);L.circleMarker(pos,{radius:9,color:'#174f7c',fillColor:'#ffd400',fillOpacity:1}).addTo(map).bindPopup('You are here').openPopup()},()=>notify('Please allow location permission to show your current position.'),{enableHighAccuracy:true,timeout:12000})},250)}
+function startRoute(v){closeSheet();go('map');setTimeout(()=>{if(!map)return;map.setView([v.lat,v.lng],18);if(routeLayer)map.removeLayer(routeLayer);routeLayer=L.polyline([[-8.895,33.445],[-8.8948,33.4449],[v.lat,v.lng]],{color:'#174f7c',weight:5,dashArray:'8 10'}).addTo(map);L.popup().setLatLng([v.lat,v.lng]).setContent('<b>'+v.title+'</b><br>Demo walking route<br>Estimated distance: sample only').openOn(map);notify('Demo route displayed. Real pedestrian paths and live rerouting are not connected.')},250)}
+renderNearby();renderSaved();
+</script></body></html>
