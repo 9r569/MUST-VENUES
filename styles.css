@@ -24,3 +24,30 @@ main{max-width:1180px;margin:auto;padding:16px 18px 28px}.screen{display:none}.s
 .heroArrow:hover{background:transparent;border-color:transparent;color:var(--pink);transform:translateY(-50%) scale(1.12)}
 .heroArrow svg{width:30px;height:30px}
 @media(max-width:520px){.heroArrow{width:36px;height:36px}.heroArrow svg{width:27px;height:27px}}
+
+/* Final override: hero slider shows chevron icons only */
+button.heroArrow,
+button.heroArrow:hover,
+button.heroArrow:focus,
+button.heroArrow:active{
+  width:44px!important;
+  height:44px!important;
+  min-width:44px!important;
+  min-height:44px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  color:#fff!important;
+}
+button.heroArrow:hover{color:var(--pink)!important;transform:translateY(-50%) scale(1.08)!important}
+button.heroArrow svg{width:30px!important;height:30px!important;display:block}
+@media(max-width:520px){
+  button.heroArrow{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+  button.heroArrow svg{width:28px!important;height:28px!important}
+}
