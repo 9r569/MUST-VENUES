@@ -1,0 +1,103 @@
+const buildings=[
+{name:'Academic Block',desc:'Academic facilities',lat:-8.8947,lng:33.4448,image:'https://images.unsplash.com/photo-1562774053-701939374585?w=700&auto=format&fit=crop&q=80'},
+{name:'Administration',desc:'University administration',lat:-8.8955,lng:33.4456,image:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=700&auto=format&fit=crop&q=80'},
+{name:'Dr Magufuli Library',desc:'Library and study facilities',lat:-8.8960,lng:33.4442,image:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=700&auto=format&fit=crop&q=80'},
+{name:'Workshop',desc:'Technical workshop facilities',lat:-8.8942,lng:33.4460,image:'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=700&auto=format&fit=crop&q=80'},
+{name:'COSTE',desc:'College facilities',lat:-8.8965,lng:33.4451,image:'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=700&auto=format&fit=crop&q=80'},
+{name:'Estate Wing',desc:'Estate services',lat:-8.8939,lng:33.4440,image:'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=700&auto=format&fit=crop&q=80'}];
+const venues=[
+{title:'Academic Block',desc:'Academic facilities and learning spaces',building:'Academic Block',category:'Academic',lat:-8.8947,lng:33.4448,image:buildings[0].image,distance:'Sample location'},
+{title:'Dr Magufuli Library',desc:'Library and study facilities',building:'Dr Magufuli Library',category:'Library',lat:-8.8960,lng:33.4442,image:buildings[2].image,distance:'Sample location'},
+{title:'Workshop',desc:'Technical workshop facilities',building:'Workshop',category:'Workshops',lat:-8.8942,lng:33.4460,image:buildings[3].image,distance:'Sample location'},
+{title:'Administration Offices',desc:'University administration services',building:'Administration',category:'Administration',lat:-8.8955,lng:33.4456,image:buildings[1].image,distance:'Sample location'},
+{title:'COSTE Learning Centre',desc:'College learning facilities',building:'COSTE',category:'Colleges',lat:-8.8965,lng:33.4451,image:buildings[4].image,distance:'Sample location'},
+{title:'Estate Services Office',desc:'Campus estate services',building:'Estate Wing',category:'Administration',lat:-8.8939,lng:33.4440,image:buildings[5].image,distance:'Sample location'}];
+let saved=JSON.parse(localStorage.getItem('mustDemoSaved')||'[]'),often=JSON.parse(localStorage.getItem('mustOften')||'[]'),map=null,bLayer=null,vLayer=null,routeLayer=null,heroIndex=0,heroTimer=null,previousBuildingScreen='home',previousBuildingScroll=0,currentBuilding=null;
+const heroSlides=[
+{type:'Campus',title:'Explore MUST Campus',desc:'Find campus buildings, discover venues and explore the places you need.',image:'https://images.unsplash.com/photo-1562774053-701939374585?w=1500&auto=format&fit=crop&q=85',action:'Explore Campus Map',run:()=>go('map')},
+{type:'Featured Venue',title:'Dr Magufuli Library',desc:'Discover the library and its study facilities at MUST.',image:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1500&auto=format&fit=crop&q=85',action:'View Venue',run:()=>openVenue('Dr Magufuli Library')},
+{type:'Featured Venue',title:'Academic Block',desc:'Explore academic facilities and learning spaces.',image:'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=1500&auto=format&fit=crop&q=85',action:'View Venue',run:()=>openVenue('Academic Block')},
+{type:'Featured Venue',title:'Workshop',desc:'Find technical workshop facilities around the campus.',image:'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1500&auto=format&fit=crop&q=85',action:'View Venue',run:()=>openVenue('Workshop')}
+];
+function renderHero(){const s=heroSlides[heroIndex];document.getElementById('heroImage').src=s.image;document.getElementById('heroImage').alt=s.title;document.getElementById('heroEyebrow').textContent=s.type;document.getElementById('heroTitle').textContent=s.title;document.getElementById('heroDescription').textContent=s.desc;const a=document.getElementById('heroAction');a.textContent=s.action;a.onclick=s.run;document.getElementById('heroDots').innerHTML=heroSlides.map((x,i)=>'<i role="button" aria-label="Go to slide '+(i+1)+'" onclick="setHero('+i+')" style="opacity:'+(i===heroIndex?'1':'.45')+'"></i>').join('')}
+function setHero(i){heroIndex=(i+heroSlides.length)%heroSlides.length;renderHero();restartHero()}
+function moveHero(n){setHero(heroIndex+n)}
+function restartHero(){clearInterval(heroTimer);heroTimer=setInterval(()=>{heroIndex=(heroIndex+1)%heroSlides.length;renderHero()},6000)}
+
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600)}
+function notice(s){toast(s)}
+function go(tab){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(tab==='home'?'home':tab+'Screen').classList.add('active');document.querySelectorAll('.bottom button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.getElementById('results').style.display='none';if(tab==='map')setTimeout(initMap,120);if(tab==='saved')renderSaved();window.scrollTo({top:0,behavior:'smooth'})}
+function buildingCardMarkup(b){
+  const button=document.createElement('button');button.type='button';button.className='directorycard';
+  button.addEventListener('click',()=>openBuilding(b.name));
+  const img=document.createElement('img');img.src=b.image;img.alt=b.name;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+  img.addEventListener('error',()=>{img.alt=b.name+' image unavailable';img.classList.add('image-unavailable')},{once:true});
+  const info=document.createElement('span');const title=document.createElement('b');title.textContent=b.name;const desc=document.createElement('small');desc.textContent=b.desc;info.append(title,desc);
+  const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('aria-hidden','true');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','m9 18 6-6-6-6');arrow.append(path);
+  button.append(img,info,arrow);return button;
+}
+function renderBuildings(){
+  const homeRail=document.getElementById('buildings');homeRail.replaceChildren();
+  buildings.forEach(b=>{
+    const card=document.createElement('article');card.className='buildingcard';card.tabIndex=0;card.setAttribute('role','button');
+    card.addEventListener('click',()=>openBuilding(b.name));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBuilding(b.name)}});
+    const img=document.createElement('img');img.src=b.image;img.alt=b.name;img.loading='eager';img.decoding='async';img.referrerPolicy='no-referrer';
+    img.addEventListener('error',()=>{img.alt=b.name+' image unavailable';img.classList.add('image-unavailable')},{once:true});
+    const info=document.createElement('div');const title=document.createElement('b');title.textContent=b.name;const desc=document.createElement('small');desc.textContent=b.desc;info.append(title,desc);
+    card.append(img,info);homeRail.append(card);
+  });
+  const directory=document.getElementById('buildingDirectory');directory.replaceChildren();
+  buildings.forEach(b=>directory.append(buildingCardMarkup(b)));
+}
+function card(v){return '<article class="venuecard"><img src="'+v.image+'" alt="'+v.title+'"><div class="vbody"><h3>'+v.title+'</h3><p>'+v.building+' · '+v.desc+'</p><div class="vactions"><button onclick="openVenue(\''+v.title+'\')">View Venue</button><button onclick="focusVenue(\''+v.title+'\')">View on Map</button></div></div></article>'}
+function renderVenues(list,id){document.getElementById(id).innerHTML=list.length?list.map(card).join(''):'<div class="empty">No matching demo venues.</div>'}
+function openSheet(title,sub,rows,buttons){document.getElementById('detailTitle').textContent=title;document.getElementById('detailSub').textContent=sub;document.getElementById('detailRows').innerHTML=rows.map(r=>'<div class="detail"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');let a=document.getElementById('detailActions');a.innerHTML='';buttons.forEach((x,i)=>{let b=document.createElement('button');b.textContent=x[0];if(i===buttons.length-1)b.className='alt';b.onclick=x[1];a.appendChild(b)});document.getElementById('overlay').classList.add('show')}
+function closeSheet(){document.getElementById('overlay').classList.remove('show')}
+function openVenue(name){let v=venues.find(x=>x.title===name);if(!v)return;often=[name,...often.filter(x=>x!==name)].slice(0,10);localStorage.setItem('mustOften',JSON.stringify(often));openSheet(v.title,'Venue details · Building / Wing / Floor / Venue',[['Building',v.building],['Wing','Demo data not verified'],['Floor','Demo data not verified'],['Category',v.category],['Location','MUST Main Campus'],['GPS','Sample coordinates only']],[['Get Directions',()=>startRoute(v)],['Save',()=>save(v.title)],['Download',()=>downloadVenue(v)],['Share',()=>shareVenue(v)],['Close',closeSheet]])}
+function openBuilding(name){
+  const b=buildings.find(x=>x.name===name);if(!b)return;
+  previousBuildingScreen=document.querySelector('.screen.active')?.id.replace('Screen','')||'home';
+  if(previousBuildingScreen==='buildingDetail')previousBuildingScreen='home';
+  previousBuildingScroll=window.scrollY;currentBuilding=b;
+  const image=document.getElementById('buildingDetailImage');image.src=b.image;image.alt=b.name;image.referrerPolicy='no-referrer';
+  document.getElementById('buildingDetailTitle').textContent=b.name;
+  document.getElementById('buildingDetailDescription').textContent=b.desc;
+  const list=venues.filter(v=>v.building===name);const target=document.getElementById('buildingVenueList');target.replaceChildren();
+  if(list.length){list.forEach(v=>{
+    const row=document.createElement('div');row.className='buildingvenue';const info=document.createElement('span');
+    const title=document.createElement('b');title.textContent=v.title;const br=document.createElement('br');const category=document.createElement('small');category.textContent=v.category;
+    info.append(title,br,category);const action=document.createElement('button');action.type='button';action.textContent='View Venue';action.addEventListener('click',()=>openVenue(v.title));row.append(info,action);target.append(row);
+  })}else{const empty=document.createElement('p');empty.className='note';empty.textContent='No venue records have been added yet.';target.append(empty)}
+  go('buildingDetail');
+}
+function backFromBuilding(){let target=previousBuildingScreen||'home';go(target);requestAnimationFrame(()=>window.scrollTo({top:previousBuildingScroll,behavior:'instant'}))}
+function focusCurrentBuilding(){if(currentBuilding)focusBuilding(currentBuilding)}
+function save(name){if(!saved.includes(name))saved.push(name);localStorage.setItem('mustDemoSaved',JSON.stringify(saved));toast('Saved to My Saved Venues');closeSheet();renderSaved()}
+function removeSaved(name){saved=saved.filter(x=>x!==name);localStorage.setItem('mustDemoSaved',JSON.stringify(saved));renderSaved()}
+function renderSaved(){document.getElementById('savedList').innerHTML=saved.length?saved.map(n=>'<div class="saveditem"><b>'+n+'</b><div><button onclick="openVenue(\''+n+'\')">View</button> <button onclick="removeSaved(\''+n+'\')">Remove</button></div></div>').join():'<div class="empty">Your saved venues will appear here.</div>'}
+function downloadVenue(v){let blob=new Blob([JSON.stringify({demo:true,venue:v},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=v.title.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.json';a.click();URL.revokeObjectURL(url);toast('Demo venue data downloaded')}
+function shareVenue(v){if(!navigator.onLine){toast('Sharing requires an internet connection.');return}if(navigator.share)navigator.share({title:v.title,text:'Explore '+v.title+' at MUST'}).catch(()=>{});else toast('Sharing is not supported by this browser.')}
+function filterCategory(cat){let found=venues.filter(v=>v.category===cat||v.building===cat);renderVenues(found,'nearby');document.querySelector('#home .sectitle h2').textContent=cat+' Venues';document.querySelector('#home .sectitle h2').scrollIntoView({behavior:'smooth',block:'center'})}
+function showBuildings(){go('buildings')}
+function showPopular(){document.getElementById('popular').scrollIntoView({behavior:'smooth',block:'center'})}
+function showOftenVisited(){let list=often.map(n=>venues.find(v=>v.title===n)).filter(Boolean);renderVenues(list,'nearby');document.querySelector('#home .sectitle h2').textContent='Often Visited';document.querySelector('#home .sectitle h2').scrollIntoView({behavior:'smooth',block:'center'});if(!list.length)toast('Open venues to build your Often Visited list.')}
+function startDestination(){openSheet('Get Directions','Choose a destination to preview a demo route.',venues.map(v=>['Destination',v.title]),[['Choose first venue',()=>{closeSheet();openVenue(venues[0].title)}],['Close',closeSheet]])}
+function openAdmin(){openSheet('Admin Access','FOR ADMINISTRATION USE ONLY',[['Access','Demo preview'],['Authentication','Not connected']],[['Close',closeSheet]])}
+function runSearch(q){q=(q||document.getElementById('search').value).trim().toLowerCase();if(!q)return;let v=venues.find(x=>(x.title+' '+x.building+' '+x.category).toLowerCase().includes(q));let b=buildings.find(x=>x.name.toLowerCase().includes(q));document.getElementById('results').style.display='none';if(v)openVenue(v.title);else if(b)openBuilding(b.name);else toast('No matching result found.')}
+document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runSearch()}});
+document.getElementById('search').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase().trim(),results=document.getElementById('results');
+  results.replaceChildren();if(!q){results.style.display='none';return}
+  const items=[...venues.map(v=>({name:v.title,type:'Venue'})),...buildings.map(b=>({name:b.name,type:'Building'}))].filter(x=>(x.name+' '+x.type).toLowerCase().includes(q));
+  items.forEach(item=>{const option=document.createElement('button');option.type='button';const name=document.createElement('b');name.textContent=item.name;const type=document.createElement('small');type.textContent=item.type;option.append(name,type);option.addEventListener('click',()=>{results.style.display='none';if(item.type==='Building')openBuilding(item.name);else openVenue(item.name)});results.append(option)});
+  if(!items.length){const empty=document.createElement('button');empty.type='button';empty.textContent='No matching results';results.append(empty)}
+  results.style.display='block';
+});
+function initMap(){if(map){map.invalidateSize();return}if(!window.L){document.getElementById('map').textContent='Map could not load. Check internet connection.';return}map=L.map('map').setView([-8.895,33.445],17);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'}).addTo(map);bLayer=L.markerClusterGroup();vLayer=L.layerGroup();buildings.forEach(b=>bLayer.addLayer(L.marker([b.lat,b.lng]).bindPopup('<b>'+b.name+'</b><br><button onclick="openBuilding(\''+b.name+'\')">View building</button>')));venues.forEach(v=>L.marker([v.lat,v.lng]).bindPopup('<b>'+v.title+'</b><br><button onclick="openVenue(\''+v.title+'\')">View venue</button>').addTo(vLayer));map.addLayer(bLayer);map.addLayer(vLayer)}
+function mapFilter(type,btn){document.querySelectorAll('.maptools button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');initMap();if(!map)return;if(type==='all'){map.addLayer(bLayer);map.addLayer(vLayer)}if(type==='building'){map.addLayer(bLayer);map.removeLayer(vLayer)}if(type==='venue'){map.removeLayer(bLayer);map.addLayer(vLayer)}}
+function focusVenue(name){let v=venues.find(x=>x.title===name);if(!v)return;go('map');setTimeout(()=>{map.setView([v.lat,v.lng],19);L.popup().setLatLng([v.lat,v.lng]).setContent(v.title+' · sample coordinates').openOn(map)},250)}
+function focusBuilding(b){closeSheet();go('map');setTimeout(()=>map.setView([b.lat,b.lng],18),250)}
+function startRoute(v){closeSheet();go('map');setTimeout(()=>{if(!map)return;map.setView([v.lat,v.lng],18);if(routeLayer)map.removeLayer(routeLayer);routeLayer=L.polyline([[-8.895,33.445],[v.lat,v.lng]],{color:'#3D857D',weight:5,dashArray:'7 9'}).addTo(map);L.popup().setLatLng([v.lat,v.lng]).setContent(v.title+' · sample route only').openOn(map);toast('Demo route only; real walking paths are not connected.')},250)}
+function locate(){if(!navigator.geolocation){toast('Location is not supported on this device.');return}navigator.geolocation.getCurrentPosition(p=>{go('map');setTimeout(()=>{map.setView([p.coords.latitude,p.coords.longitude],18);L.circleMarker([p.coords.latitude,p.coords.longitude],{radius:8,color:'#3D857D'}).addTo(map).bindPopup('Your location').openPopup()},250)},()=>toast('Please allow location permission.'),{enableHighAccuracy:true,timeout:12000})}
+renderHero();restartHero();renderBuildings();renderVenues(venues,'nearby');renderVenues(venues.slice(0,4),'popular');renderSaved();
