@@ -226,14 +226,3 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
  #overlay .venue-gallery-arrow svg{width:25px;height:25px}
 }
 
-
-/* Official MUST identity on every Home hero slide */
-.hero-must-logo{
-  position:absolute;z-index:3;top:16px;right:18px;
-  width:58px;height:58px;object-fit:contain;
-  padding:5px;border-radius:12px;background:#fff;
-  box-shadow:0 3px 14px #00000035;
-}
-@media(max-width:520px){
-  .hero-must-logo{top:12px;right:12px;width:46px;height:46px;padding:4px;border-radius:10px}
-}
