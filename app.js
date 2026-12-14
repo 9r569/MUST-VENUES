@@ -25,6 +25,7 @@ const venues=[
 {id:'MUST-VEN-017',title:'Maintenance Office',desc:'Sample estate venue for the UI demo; not an official campus record.',building:'Estate Wing',category:'Administration',lat:-8.8939,lng:33.4440,image:'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=700&auto=format&fit=crop&q=80',distance:'Sample location'}
 ];
 let saved=JSON.parse(localStorage.getItem('mustDemoSaved')||'[]'),favorites=JSON.parse(localStorage.getItem('mustDemoFavorites')||'[]'),often=JSON.parse(localStorage.getItem('mustOften')||'[]'),map=null,bLayer=null,vLayer=null,routeLayer=null,heroIndex=0,heroTimer=null,previousBuildingScreen='home',previousBuildingScroll=0,currentBuilding=null;
+saved=saved.map(x=>venues.find(v=>v.id===x||v.title===x)?.id).filter(Boolean);favorites=favorites.map(x=>venues.find(v=>v.id===x||v.title===x)?.id).filter(Boolean);often=often.map(x=>venues.find(v=>v.id===x||v.title===x)?.id).filter(Boolean);
 const heroSlides=[
 {type:'Campus',title:'Explore MUST Campus',desc:'Find campus buildings, discover venues and explore the places you need.',image:'https://images.unsplash.com/photo-1562774053-701939374585?w=1500&auto=format&fit=crop&q=85',action:'Explore Campus Map',run:()=>go('map')},
 {type:'Featured Venue',title:'Dr Magufuli Library',desc:'Discover the library and its study facilities at MUST.',image:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1500&auto=format&fit=crop&q=85',action:'View Venue',run:()=>openVenue('Reading Room')},
@@ -104,15 +105,15 @@ function openBuilding(name){
   document.getElementById('buildingDetailDescription').textContent=b.desc;
   const list=venues.filter(v=>v.building===name);const target=document.getElementById('buildingVenueList');target.replaceChildren();
   if(list.length){list.forEach(v=>{
-    const card=document.createElement('article');card.className='building-venue-card';
+    const card=document.createElement('article');card.className='building-venue-card';card.tabIndex=0;card.setAttribute('role','button');card.addEventListener('click',()=>openVenue(v.id));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVenue(v.id)}});
     const venueImage=document.createElement('img');venueImage.src=v.image;venueImage.alt=v.title;venueImage.loading='lazy';venueImage.decoding='async';venueImage.referrerPolicy='no-referrer';
     const info=document.createElement('div');info.className='building-venue-info';
     const title=document.createElement('b');title.textContent=v.title;
-    const category=document.createElement('small');category.textContent=v.category+' · '+v.desc;
-    info.append(title,category);
+    const category=document.createElement('small');category.textContent=v.category+' · '+v.desc;const reference=document.createElement('small');reference.className='venue-reference';reference.textContent=v.id;
+    info.append(title,category,reference);
     const actions=document.createElement('div');actions.className='building-venue-actions';
-    const view=document.createElement('button');view.type='button';view.textContent='View Venue';view.addEventListener('click',()=>openVenue(v.id));
-    const mapButton=document.createElement('button');mapButton.type='button';mapButton.textContent='View on Map';mapButton.addEventListener('click',()=>focusVenue(v.id));
+    const view=document.createElement('button');view.type='button';view.textContent='View Venue';view.addEventListener('click',e=>{e.stopPropagation();openVenue(v.id)});
+    const mapButton=document.createElement('button');mapButton.type='button';mapButton.textContent='View on Map';mapButton.addEventListener('click',e=>{e.stopPropagation();focusVenue(v.id)});
     actions.append(view,mapButton);card.append(venueImage,info,actions);target.append(card);
   })}else{const empty=document.createElement('p');empty.className='note';empty.textContent='No venue records have been added yet.';target.append(empty)}
   go('buildingDetail');
