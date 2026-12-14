@@ -140,3 +140,14 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
   body.building-detail-open .building-venue-card{flex:0 0 min(78vw,285px);scroll-snap-align:start}
   body.building-detail-open .building-venue-card>img{height:155px}
 }
+
+/* App-style back chevron and visual venue detail sheet */
+.detailback{display:grid;place-items:center;width:40px;height:40px;padding:0;flex:0 0 40px}
+.detailback svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.venue-detail-image{display:block;width:calc(100% + 40px);height:clamp(190px,34vh,280px);margin:-15px -20px 16px;object-fit:cover}
+.venue-detail-image[hidden]{display:none}
+#detailActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+#detailActions .venue-icon-action{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--navy);padding:9px 5px;font-size:11px;font-weight:700}
+#detailActions .venue-icon-action svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#detailActions .venue-icon-action.is-active{color:var(--pink);border-color:var(--pink)}
+#detailActions .venue-icon-action.is-active svg{fill:currentColor}
