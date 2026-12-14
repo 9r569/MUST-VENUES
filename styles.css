@@ -69,3 +69,15 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
   .searchbox{height:39px;padding:0 10px;gap:8px}
   .searchbox button{width:28px;height:28px;flex-basis:28px}
 }
+
+/* Search is a separate full-width section directly below the header */
+.searchline{
+  max-width:none;
+  margin:0;
+  padding:11px max(18px,calc((100% - 1144px)/2));
+  background:var(--page);
+  border-bottom:1px solid var(--line);
+}
+@media(max-width:520px){
+  .searchline{padding:9px 13px;background:var(--page)}
+}
