@@ -81,6 +81,9 @@ function venueGallery(v){
  return [v.image,...(extras[v.category]||extras.Academic)].slice(0,3);
 }
 function renderVenueGallery(images,index,title){
+ const frame=document.getElementById('venueGallery');
+ frame.ontouchstart=e=>{window.venueTouchStartX=e.changedTouches[0].clientX};
+ frame.ontouchend=e=>{const delta=e.changedTouches[0].clientX-window.venueTouchStartX;if(Math.abs(delta)>45)moveVenueGallery(delta<0?1:-1)};
  activeVenueGallery=images;activeVenueGalleryIndex=(index+images.length)%images.length;
  const image=document.getElementById('detailImage');image.src=images[activeVenueGalleryIndex];image.alt=title+' photo '+(activeVenueGalleryIndex+1);image.hidden=false;
  document.getElementById('venueGalleryCount').textContent=(activeVenueGalleryIndex+1)+' / '+images.length;
