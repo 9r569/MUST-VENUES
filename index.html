@@ -88,14 +88,50 @@ function restartHero(){clearInterval(heroTimer);heroTimer=setInterval(()=>{heroI
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600)}
 function notice(s){toast(s)}
 function go(tab){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(tab==='home'?'home':tab+'Screen').classList.add('active');document.querySelectorAll('.bottom button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.getElementById('results').style.display='none';if(tab==='map')setTimeout(initMap,120);if(tab==='saved')renderSaved();window.scrollTo({top:0,behavior:'smooth'})}
-function buildingCardMarkup(b){return '<button class="directorycard" onclick="openBuilding(\\''+b.name+'\\')"><img src="'+b.image+'" alt="'+b.name+'"><span><b>'+b.name+'</b><small>'+b.desc+'</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>'}
-function renderBuildings(){document.getElementById('buildings').innerHTML=buildings.map(b=>'<article class="buildingcard" onclick="openBuilding(\\''+b.name+'\\')"><img src="'+b.image+'" alt="'+b.name+'"><div><b>'+b.name+'</b><small>'+b.desc+'</small></div></article>').join('');document.getElementById('buildingDirectory').innerHTML=buildings.map(buildingCardMarkup).join('')}
+function buildingCardMarkup(b){
+  const button=document.createElement('button');button.type='button';button.className='directorycard';
+  button.addEventListener('click',()=>openBuilding(b.name));
+  const img=document.createElement('img');img.src=b.image;img.alt=b.name;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+  img.addEventListener('error',()=>{img.alt=b.name+' image unavailable';img.classList.add('image-unavailable')},{once:true});
+  const info=document.createElement('span');const title=document.createElement('b');title.textContent=b.name;const desc=document.createElement('small');desc.textContent=b.desc;info.append(title,desc);
+  const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('aria-hidden','true');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','m9 18 6-6-6-6');arrow.append(path);
+  button.append(img,info,arrow);return button;
+}
+function renderBuildings(){
+  const homeRail=document.getElementById('buildings');homeRail.replaceChildren();
+  buildings.forEach(b=>{
+    const card=document.createElement('article');card.className='buildingcard';card.tabIndex=0;card.setAttribute('role','button');
+    card.addEventListener('click',()=>openBuilding(b.name));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBuilding(b.name)}});
+    const img=document.createElement('img');img.src=b.image;img.alt=b.name;img.loading='eager';img.decoding='async';img.referrerPolicy='no-referrer';
+    img.addEventListener('error',()=>{img.alt=b.name+' image unavailable';img.classList.add('image-unavailable')},{once:true});
+    const info=document.createElement('div');const title=document.createElement('b');title.textContent=b.name;const desc=document.createElement('small');desc.textContent=b.desc;info.append(title,desc);
+    card.append(img,info);homeRail.append(card);
+  });
+  const directory=document.getElementById('buildingDirectory');directory.replaceChildren();
+  buildings.forEach(b=>directory.append(buildingCardMarkup(b)));
+}
 function card(v){return '<article class="venuecard"><img src="'+v.image+'" alt="'+v.title+'"><div class="vbody"><h3>'+v.title+'</h3><p>'+v.building+' · '+v.desc+'</p><div class="vactions"><button onclick="openVenue(\''+v.title+'\')">View Venue</button><button onclick="focusVenue(\''+v.title+'\')">View on Map</button></div></div></article>'}
 function renderVenues(list,id){document.getElementById(id).innerHTML=list.length?list.map(card).join(''):'<div class="empty">No matching demo venues.</div>'}
 function openSheet(title,sub,rows,buttons){document.getElementById('detailTitle').textContent=title;document.getElementById('detailSub').textContent=sub;document.getElementById('detailRows').innerHTML=rows.map(r=>'<div class="detail"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');let a=document.getElementById('detailActions');a.innerHTML='';buttons.forEach((x,i)=>{let b=document.createElement('button');b.textContent=x[0];if(i===buttons.length-1)b.className='alt';b.onclick=x[1];a.appendChild(b)});document.getElementById('overlay').classList.add('show')}
 function closeSheet(){document.getElementById('overlay').classList.remove('show')}
 function openVenue(name){let v=venues.find(x=>x.title===name);if(!v)return;often=[name,...often.filter(x=>x!==name)].slice(0,10);localStorage.setItem('mustOften',JSON.stringify(often));openSheet(v.title,'Venue details · Building / Wing / Floor / Venue',[['Building',v.building],['Wing','Demo data not verified'],['Floor','Demo data not verified'],['Category',v.category],['Location','MUST Main Campus'],['GPS','Sample coordinates only']],[['Get Directions',()=>startRoute(v)],['Save',()=>save(v.title)],['Download',()=>downloadVenue(v)],['Share',()=>shareVenue(v)],['Close',closeSheet]])}
-function openBuilding(name){let b=buildings.find(x=>x.name===name);if(!b)return;previousBuildingScreen=document.querySelector('.screen.active')?.id.replace('Screen','')||'home';if(previousBuildingScreen==='buildingDetail')previousBuildingScreen='home';previousBuildingScroll=window.scrollY;currentBuilding=b;document.getElementById('buildingDetailImage').src=b.image;document.getElementById('buildingDetailImage').alt=b.name;document.getElementById('buildingDetailTitle').textContent=b.name;document.getElementById('buildingDetailDescription').textContent=b.desc;let list=venues.filter(v=>v.building===name);document.getElementById('buildingVenueList').innerHTML=list.length?list.map(v=>'<div class="buildingvenue"><span><b>'+v.title+'</b><br><small>'+v.category+'</small></span><button onclick="openVenue(\\''+v.title+'\\')">View Venue</button></div>').join(''):'<p class="note">No venue records have been added yet.</p>';go('buildingDetail')}
+function openBuilding(name){
+  const b=buildings.find(x=>x.name===name);if(!b)return;
+  previousBuildingScreen=document.querySelector('.screen.active')?.id.replace('Screen','')||'home';
+  if(previousBuildingScreen==='buildingDetail')previousBuildingScreen='home';
+  previousBuildingScroll=window.scrollY;currentBuilding=b;
+  const image=document.getElementById('buildingDetailImage');image.src=b.image;image.alt=b.name;image.referrerPolicy='no-referrer';
+  document.getElementById('buildingDetailTitle').textContent=b.name;
+  document.getElementById('buildingDetailDescription').textContent=b.desc;
+  const list=venues.filter(v=>v.building===name);const target=document.getElementById('buildingVenueList');target.replaceChildren();
+  if(list.length){list.forEach(v=>{
+    const row=document.createElement('div');row.className='buildingvenue';const info=document.createElement('span');
+    const title=document.createElement('b');title.textContent=v.title;const br=document.createElement('br');const category=document.createElement('small');category.textContent=v.category;
+    info.append(title,br,category);const action=document.createElement('button');action.type='button';action.textContent='View Venue';action.addEventListener('click',()=>openVenue(v.title));row.append(info,action);target.append(row);
+  })}else{const empty=document.createElement('p');empty.className='note';empty.textContent='No venue records have been added yet.';target.append(empty)}
+  go('buildingDetail');
+}
 function backFromBuilding(){let target=previousBuildingScreen||'home';go(target);requestAnimationFrame(()=>window.scrollTo({top:previousBuildingScroll,behavior:'instant'}))}
 function focusCurrentBuilding(){if(currentBuilding)focusBuilding(currentBuilding)}
 function save(name){if(!saved.includes(name))saved.push(name);localStorage.setItem('mustDemoSaved',JSON.stringify(saved));toast('Saved to My Saved Venues');closeSheet();renderSaved()}
@@ -110,7 +146,15 @@ function showOftenVisited(){let list=often.map(n=>venues.find(v=>v.title===n)).f
 function startDestination(){openSheet('Get Directions','Choose a destination to preview a demo route.',venues.map(v=>['Destination',v.title]),[['Choose first venue',()=>{closeSheet();openVenue(venues[0].title)}],['Close',closeSheet]])}
 function openAdmin(){openSheet('Admin Access','FOR ADMINISTRATION USE ONLY',[['Access','Demo preview'],['Authentication','Not connected']],[['Close',closeSheet]])}
 function runSearch(q){q=(q||document.getElementById('search').value).trim().toLowerCase();if(!q)return;let v=venues.find(x=>(x.title+' '+x.building+' '+x.category).toLowerCase().includes(q));let b=buildings.find(x=>x.name.toLowerCase().includes(q));document.getElementById('results').style.display='none';if(v)openVenue(v.title);else if(b)openBuilding(b.name);else toast('No matching result found.')}
-document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runSearch()}});document.getElementById('search').addEventListener('input',e=>{let q=e.target.value.toLowerCase().trim(),r=document.getElementById('results');if(!q){r.style.display='none';return}let items=[...venues.map(v=>({n:v.title,s:'Venue'})),...buildings.map(b=>({n:b.name,s:'Building'}))].filter(x=>(x.n+' '+x.s).toLowerCase().includes(q));r.innerHTML=items.map(x=>'<button onclick="runSearch(\''+x.n.replace(/'/g,"\\'")+'\')"><b>'+x.n+'</b><small>'+x.s+'</small></button>').join('')||'<button>No matching results</button>';r.style.display='block'});
+document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runSearch()}});
+document.getElementById('search').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase().trim(),results=document.getElementById('results');
+  results.replaceChildren();if(!q){results.style.display='none';return}
+  const items=[...venues.map(v=>({name:v.title,type:'Venue'})),...buildings.map(b=>({name:b.name,type:'Building'}))].filter(x=>(x.name+' '+x.type).toLowerCase().includes(q));
+  items.forEach(item=>{const option=document.createElement('button');option.type='button';const name=document.createElement('b');name.textContent=item.name;const type=document.createElement('small');type.textContent=item.type;option.append(name,type);option.addEventListener('click',()=>{results.style.display='none';if(item.type==='Building')openBuilding(item.name);else openVenue(item.name)});results.append(option)});
+  if(!items.length){const empty=document.createElement('button');empty.type='button';empty.textContent='No matching results';results.append(empty)}
+  results.style.display='block';
+});
 function initMap(){if(map){map.invalidateSize();return}if(!window.L){document.getElementById('map').textContent='Map could not load. Check internet connection.';return}map=L.map('map').setView([-8.895,33.445],17);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'}).addTo(map);bLayer=L.markerClusterGroup();vLayer=L.layerGroup();buildings.forEach(b=>bLayer.addLayer(L.marker([b.lat,b.lng]).bindPopup('<b>'+b.name+'</b><br><button onclick="openBuilding(\''+b.name+'\')">View building</button>')));venues.forEach(v=>L.marker([v.lat,v.lng]).bindPopup('<b>'+v.title+'</b><br><button onclick="openVenue(\''+v.title+'\')">View venue</button>').addTo(vLayer));map.addLayer(bLayer);map.addLayer(vLayer)}
 function mapFilter(type,btn){document.querySelectorAll('.maptools button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');initMap();if(!map)return;if(type==='all'){map.addLayer(bLayer);map.addLayer(vLayer)}if(type==='building'){map.addLayer(bLayer);map.removeLayer(vLayer)}if(type==='venue'){map.removeLayer(bLayer);map.addLayer(vLayer)}}
 function focusVenue(name){let v=venues.find(x=>x.title===name);if(!v)return;go('map');setTimeout(()=>{map.setView([v.lat,v.lng],19);L.popup().setLatLng([v.lat,v.lng]).setContent(v.title+' · sample coordinates').openOn(map)},250)}
