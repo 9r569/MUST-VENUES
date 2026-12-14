@@ -172,3 +172,38 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
   #overlay #detailActions .venue-icon-action.is-active{background:#FF2E63;color:#fff;border-color:#FF2E63}
   #overlay .x{flex:0 0 36px}
 }
+
+
+/* Mobile venue details: compact rounded card, balanced image and icon actions */
+@media(max-width:520px){
+  #overlay.show{align-items:flex-end;justify-content:center;background:#10192399;padding-top:5dvh}
+  #overlay .sheet{
+    width:100%;height:auto;min-height:0;max-height:90dvh;
+    border-radius:22px 22px 0 0;padding:14px 16px max(18px,env(safe-area-inset-bottom));
+    overflow-y:auto;overscroll-behavior:contain;
+  }
+  #overlay .handle{display:block;margin:0 auto 13px}
+  #overlay .venue-detail-image{
+    display:block;width:100%;height:clamp(175px,27dvh,230px);min-height:0;max-height:230px;
+    margin:0 0 14px;border-radius:14px;object-fit:cover;
+  }
+  #overlay .sheethead,#overlay #detailSub,#overlay #detailRows,#overlay #detailActions{margin-left:0;margin-right:0}
+  #overlay .sheethead{padding-top:0;gap:10px}
+  #overlay .sheethead h2{font-size:20px;line-height:1.25}
+  #overlay #detailSub{margin:6px 0 10px;font-size:13px}
+  #overlay #detailRows{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  #overlay #detailRows .detail{display:block;padding:8px 0}
+  #overlay #detailRows .detail b{display:block;text-align:left;margin-top:3px;font-size:12px}
+  #overlay #detailActions{
+    display:flex;flex-wrap:nowrap;justify-content:space-between;gap:7px;
+    margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line);
+  }
+  #overlay #detailActions .venue-icon-action{
+    flex:1 1 0;min-width:0;width:auto;height:46px;min-height:46px;
+    padding:0;border:1px solid var(--line);border-radius:12px;
+    background:#EAEAEA;color:#252A34;display:grid;place-items:center;
+  }
+  #overlay #detailActions .venue-icon-action svg{width:21px;height:21px}
+  #overlay #detailActions .venue-icon-action.is-active{background:#FF2E63;color:#fff;border-color:#FF2E63}
+  #overlay .x{flex:0 0 36px}
+}
