@@ -26,7 +26,7 @@ function restartHero(){clearInterval(heroTimer);heroTimer=setInterval(()=>{heroI
 
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600)}
 function notice(s){toast(s)}
-function go(tab){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(tab==='home'?'home':tab+'Screen').classList.add('active');document.querySelectorAll('.bottom button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.getElementById('results').style.display='none';if(tab==='map')setTimeout(initMap,120);if(tab==='saved')renderSaved();window.scrollTo({top:0,behavior:'smooth'})}
+function go(tab){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(tab==='home'?'home':tab+'Screen').classList.add('active');document.body.classList.toggle('building-detail-open',tab==='buildingDetail');document.querySelectorAll('.bottom button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.getElementById('results').style.display='none';if(tab==='map')setTimeout(initMap,120);if(tab==='saved')renderSaved();window.scrollTo({top:0,behavior:'smooth'})}
 function buildingCardMarkup(b){
   const button=document.createElement('button');button.type='button';button.className='directorycard';
   button.addEventListener('click',()=>openBuilding(b.name));
@@ -65,9 +65,16 @@ function openBuilding(name){
   document.getElementById('buildingDetailDescription').textContent=b.desc;
   const list=venues.filter(v=>v.building===name);const target=document.getElementById('buildingVenueList');target.replaceChildren();
   if(list.length){list.forEach(v=>{
-    const row=document.createElement('div');row.className='buildingvenue';const info=document.createElement('span');
-    const title=document.createElement('b');title.textContent=v.title;const br=document.createElement('br');const category=document.createElement('small');category.textContent=v.category;
-    info.append(title,br,category);const action=document.createElement('button');action.type='button';action.textContent='View Venue';action.addEventListener('click',()=>openVenue(v.title));row.append(info,action);target.append(row);
+    const card=document.createElement('article');card.className='building-venue-card';
+    const venueImage=document.createElement('img');venueImage.src=v.image;venueImage.alt=v.title;venueImage.loading='lazy';venueImage.decoding='async';venueImage.referrerPolicy='no-referrer';
+    const info=document.createElement('div');info.className='building-venue-info';
+    const title=document.createElement('b');title.textContent=v.title;
+    const category=document.createElement('small');category.textContent=v.category+' · '+v.desc;
+    info.append(title,category);
+    const actions=document.createElement('div');actions.className='building-venue-actions';
+    const view=document.createElement('button');view.type='button';view.textContent='View Venue';view.addEventListener('click',()=>openVenue(v.title));
+    const mapButton=document.createElement('button');mapButton.type='button';mapButton.textContent='View on Map';mapButton.addEventListener('click',()=>focusVenue(v.title));
+    actions.append(view,mapButton);card.append(venueImage,info,actions);target.append(card);
   })}else{const empty=document.createElement('p');empty.className='note';empty.textContent='No venue records have been added yet.';target.append(empty)}
   go('buildingDetail');
 }
