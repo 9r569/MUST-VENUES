@@ -81,3 +81,7 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
 @media(max-width:520px){
   .searchline{padding:9px 13px;background:var(--page)}
 }
+
+/* Add clear breathing room between the header and search section */
+.searchline{margin-top:12px}
+@media(max-width:520px){.searchline{margin-top:10px}}
