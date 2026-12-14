@@ -18,3 +18,9 @@ main{max-width:1180px;margin:auto;padding:16px 18px 28px}.screen{display:none}.s
 .bottom button.active{color:var(--pink);border-top-color:var(--pink)}
 .eyebrow{color:var(--teal)}
 .headbtn:focus-visible,.primary:focus-visible,.quick:focus-visible,.viewall:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+
+/* Hero slider controls: keep only the chevron icons, no button rectangles */
+.heroArrow{width:40px;height:40px;border:0;border-radius:0;background:transparent;color:#fff;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+.heroArrow:hover{background:transparent;border-color:transparent;color:var(--pink);transform:translateY(-50%) scale(1.12)}
+.heroArrow svg{width:30px;height:30px}
+@media(max-width:520px){.heroArrow{width:36px;height:36px}.heroArrow svg{width:27px;height:27px}}
