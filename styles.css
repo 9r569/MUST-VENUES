@@ -92,11 +92,12 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
 }
 
 
-/* Desktop website footer; mobile keeps the PWA bottom navigation */
-.site-footer{display:none}
-@media(min-width:760px){
-  .bottom{display:none}
-  .site-footer{display:block;background:var(--navy);color:#fff;margin-top:44px}
+/* Strict responsive footer switch: exactly one navigation footer per viewport */
+.site-footer{display:none!important}
+.bottom{display:grid}
+@media (min-width:900px){
+  .bottom{display:none!important}
+  .site-footer{display:block!important;background:var(--navy);color:#fff;margin-top:44px}
   .site-footer-inner{max-width:1180px;margin:0 auto;padding:38px 18px 30px;display:grid;grid-template-columns:minmax(260px,1.4fr) minmax(220px,1fr);gap:64px}
   .footer-brand strong{display:block;font-size:22px;letter-spacing:-.3px}
   .footer-brand p{max-width:420px;margin:10px 0 0;color:#EAEAEA;font-size:14px;line-height:1.7}
@@ -106,7 +107,7 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
   .footer-links button:hover{color:var(--teal)}
   .footer-copyright{border-top:1px solid #ffffff26;text-align:center;padding:15px 18px;color:#EAEAEA;font-size:12px}
 }
-@media(max-width:759px){
-  .site-footer{display:none}
-  .bottom{display:grid}
+@media (max-width:899px){
+  .site-footer{display:none!important}
+  .bottom{display:grid!important}
 }
