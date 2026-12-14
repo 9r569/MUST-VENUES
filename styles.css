@@ -226,3 +226,9 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
  #overlay .venue-gallery-arrow svg{width:25px;height:25px}
 }
 
+
+
+/* Stable venue reference labels shared across venue cards and details */
+.venue-reference{display:block;margin-top:5px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.06em}
+.building-venue-card[role="button"],.venuecard[role="button"]{cursor:pointer}
+.building-venue-card[role="button"]:focus-visible,.venuecard[role="button"]:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
