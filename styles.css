@@ -151,3 +151,24 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
 #detailActions .venue-icon-action svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #detailActions .venue-icon-action.is-active{color:var(--pink);border-color:var(--pink)}
 #detailActions .venue-icon-action.is-active svg{fill:currentColor}
+
+
+/* Venue details: full-screen mobile presentation with oversized photography */
+@media(max-width:520px){
+  #overlay.show{align-items:stretch;justify-content:stretch;background:#101923}
+  #overlay .sheet{width:100%;height:100dvh;max-height:100dvh;min-height:100dvh;border-radius:0;padding:0 0 max(18px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+  #overlay .handle{display:none}
+  #overlay .venue-detail-image{width:100%;height:62dvh;min-height:390px;max-height:680px;margin:0;object-fit:cover}
+  #overlay .sheethead,#overlay #detailSub,#overlay #detailRows,#overlay #detailActions{margin-left:17px;margin-right:17px}
+  #overlay .sheethead{padding-top:17px}
+  #overlay .sheethead h2{font-size:22px}
+  #overlay #detailSub{margin-top:7px;margin-bottom:12px}
+  #overlay #detailRows{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  #overlay #detailRows .detail{display:block;padding:9px 0}
+  #overlay #detailRows .detail b{display:block;text-align:left;margin-top:3px;font-size:13px}
+  #overlay #detailActions{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:6px;margin-top:17px;margin-bottom:15px}
+  #overlay #detailActions .venue-icon-action{flex:1 1 0;min-width:0;width:auto;height:48px;min-height:48px;padding:0;border:0;border-radius:12px;background:#EAEAEA;color:#252A34;display:grid;place-items:center}
+  #overlay #detailActions .venue-icon-action svg{width:23px;height:23px}
+  #overlay #detailActions .venue-icon-action.is-active{background:#FF2E63;color:#fff;border-color:#FF2E63}
+  #overlay .x{flex:0 0 36px}
+}
