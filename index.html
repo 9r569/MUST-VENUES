@@ -42,7 +42,23 @@
 <button data-tab="map" onclick="go('map')"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>Map</button>
 <button data-tab="saved" onclick="go('saved')"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
 <button data-tab="settings" onclick="go('settings')"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="m19.4 15 .1.1 1.2.9-1.5 2.6-1.4-.6a8 8 0 0 1-1.5.9l-.2 1.5h-3l-.3-1.5a8 8 0 0 1-1.5-.9l-1.4.6-1.5-2.6 1.2-.9a7 7 0 0 1 0-1.8l-1.2-.9 1.5-2.6 1.4.6a8 8 0 0 1 1.5-.9l.3-1.5h3l.2 1.5a8 8 0 0 1 1.5.9l1.4-.6 1.5 2.6-1.2.9a7 7 0 0 1 0 1.8z"/></svg>Settings</button>
-</nav></div>
+</nav>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="footer-brand">
+      <strong>MUST Venue Finder</strong>
+      <p>Explore campus buildings, discover venues and find the places you need at MUST.</p>
+    </div>
+    <div class="footer-links">
+      <strong>Quick Links</strong>
+      <button type="button" onclick="go('home')">Home</button>
+      <button type="button" onclick="go('map')">Campus Map</button>
+      <button type="button" onclick="go('saved')">Saved Venues</button>
+      <button type="button" onclick="go('settings')">Settings</button>
+    </div>
+  </div>
+  <div class="footer-copyright">© 2026 MUST Venue Finder · Campus navigation demo</div>
+</footer></div>
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="handle"></div><div class="sheethead"><h2 id="detailTitle">Venue details</h2><button class="x" onclick="closeSheet()">×</button></div><p id="detailSub"></p><div id="detailRows"></div><div class="actions" id="detailActions"></div></div></div><div class="toast" id="toast"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="app.js"></script>
