@@ -111,3 +111,32 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
   .site-footer{display:none!important}
   .bottom{display:grid!important}
 }
+
+
+/* Building details: venue image cards */
+#buildingVenueList{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.building-venue-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:var(--shadow)}
+.building-venue-card>img{display:block;width:100%;height:160px;object-fit:cover}
+.building-venue-info{padding:11px 12px 5px}
+.building-venue-info b{display:block;font-size:15px}
+.building-venue-info small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.45}
+.building-venue-actions{display:flex;gap:8px;padding:10px 12px 12px}
+.building-venue-actions button{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--navy);padding:9px 7px;font-size:12px;font-weight:750;cursor:pointer}
+.building-venue-actions button:first-child{background:var(--teal);border-color:var(--teal);color:var(--navy)}
+
+@media(max-width:899px){
+  body.building-detail-open .header,
+  body.building-detail-open .searchline,
+  body.building-detail-open .bottom,
+  body.building-detail-open .site-footer{display:none!important}
+  body.building-detail-open .app{padding-bottom:0}
+  body.building-detail-open main{max-width:none;margin:0;padding:0}
+  body.building-detail-open #buildingDetailScreen{min-height:100dvh}
+  body.building-detail-open .detailpage{min-height:100dvh;border:0;border-radius:0;box-shadow:none}
+  body.building-detail-open .detailtop{position:sticky;top:0;z-index:20;height:58px}
+  body.building-detail-open .buildinghero{height:clamp(190px,34vh,280px)}
+  body.building-detail-open .buildingcontent{padding:17px 14px 28px}
+  body.building-detail-open #buildingVenueList{display:flex;gap:13px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  body.building-detail-open .building-venue-card{flex:0 0 min(78vw,285px);scroll-snap-align:start}
+  body.building-detail-open .building-venue-card>img{height:155px}
+}
