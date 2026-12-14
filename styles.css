@@ -90,3 +90,23 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
 @media (max-width:520px){
   .searchline{margin-top:10px;padding:9px 13px}
 }
+
+
+/* Desktop website footer; mobile keeps the PWA bottom navigation */
+.site-footer{display:none}
+@media(min-width:760px){
+  .bottom{display:none}
+  .site-footer{display:block;background:var(--navy);color:#fff;margin-top:44px}
+  .site-footer-inner{max-width:1180px;margin:0 auto;padding:38px 18px 30px;display:grid;grid-template-columns:minmax(260px,1.4fr) minmax(220px,1fr);gap:64px}
+  .footer-brand strong{display:block;font-size:22px;letter-spacing:-.3px}
+  .footer-brand p{max-width:420px;margin:10px 0 0;color:#EAEAEA;font-size:14px;line-height:1.7}
+  .footer-links{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));align-content:start;gap:12px 22px}
+  .footer-links strong{grid-column:1/-1;font-size:15px;margin-bottom:2px}
+  .footer-links button{justify-self:start;border:0;padding:0;background:transparent;color:#EAEAEA;font:inherit;font-size:14px;cursor:pointer}
+  .footer-links button:hover{color:var(--teal)}
+  .footer-copyright{border-top:1px solid #ffffff26;text-align:center;padding:15px 18px;color:#EAEAEA;font-size:12px}
+}
+@media(max-width:759px){
+  .site-footer{display:none}
+  .bottom{display:grid}
+}
