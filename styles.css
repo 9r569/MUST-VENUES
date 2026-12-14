@@ -207,3 +207,21 @@ button.heroArrow svg{width:30px!important;height:30px!important;display:block}
   #overlay #detailActions .venue-icon-action.is-active{background:#FF2E63;color:#fff;border-color:#FF2E63}
   #overlay .x{flex:0 0 36px}
 }
+
+
+/* Three-photo venue gallery, styled like the Home hero slider */
+.venue-gallery{position:relative;width:100%;margin:0 0 16px;overflow:hidden;border-radius:14px;background:#252A34}
+.venue-gallery .venue-detail-image{width:100%;height:clamp(190px,34vh,280px);margin:0;object-fit:cover}
+.venue-gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:48px;border:0;background:transparent;color:#fff;cursor:pointer}
+.venue-gallery-arrow.prev{left:5px}.venue-gallery-arrow.next{right:5px}
+.venue-gallery-arrow svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000)}
+.venue-gallery-count{position:absolute;right:10px;top:10px;padding:4px 8px;border-radius:20px;background:#252A34b8;color:#fff;font-size:11px}
+.venue-gallery-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px}
+.venue-gallery-dot{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:#ffffff99;cursor:pointer}
+.venue-gallery-dot.active{width:20px;border-radius:8px;background:#fff}
+@media(max-width:520px){
+ #overlay .venue-gallery{margin:0 0 14px}
+ #overlay .venue-gallery .venue-detail-image{height:clamp(175px,27dvh,230px);min-height:0;max-height:230px}
+ #overlay .venue-gallery-arrow{width:36px;height:42px}
+ #overlay .venue-gallery-arrow svg{width:25px;height:25px}
+}
